@@ -20,21 +20,19 @@ OUT_MD = Path("results/JEPA_MASTER_LAB_LOG.md")
 
 
 def find_lab_notes() -> list[tuple[str, Path]]:
-    candidates = [
-        ("v1", Path("results/LAB_NOTE.md")),
-        ("v2", Path("results_v2/LAB_NOTE_v2.md")),
-        ("v3", Path("results_v3/LAB_NOTE_v3.md")),
-        ("v4", Path("results_v4/LAB_NOTE_v4.md")),
-        ("v5", Path("results_v5/LAB_NOTE_v5.md")),
-        ("v6", Path("results_v6/LAB_NOTE_v6.md")),
-    ]
-    for p in sorted(Path(".").glob("results_v*/LAB_NOTE_v*.md")):
-        m = re.search(r"v(\d+)", p.name)
+    candidates: list[tuple[tuple[int, str], str, Path]] = []
+    v1 = Path("results/LAB_NOTE.md")
+    if v1.exists():
+        candidates.append(((1, ""), "v1", v1))
+    for p in Path(".").glob("results_v*/LAB_NOTE_v*.md"):
+        m = re.search(r"v(\d+)([a-z]*)", p.name.lower())
         if m:
-            ver = f"v{m.group(1)}"
-            if all(v != ver for v, _ in candidates):
-                candidates.append((ver, p))
-    return [(v, p) for v, p in candidates if p.exists()]
+            num, suffix = int(m.group(1)), m.group(2)
+            ver = f"v{num}{suffix}"
+            if all(v != ver for _, v, _ in candidates):
+                candidates.append(((num, suffix), ver, p))
+    candidates.sort(key=lambda item: item[0])
+    return [(ver, p) for _, ver, p in candidates if p.exists()]
 
 
 def build_master_log() -> Path:

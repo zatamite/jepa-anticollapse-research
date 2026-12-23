@@ -1,0 +1,13 @@
+controller,seed,init_dist,final_dist,min_dist,dist_reduction_pct,success_rate,train_sec
+random_policy,0,1.8498,1.7244,1.1796,6.78,0.0,
+random_policy,1,1.8498,1.5501,1.1557,16.2,0.04,
+random_policy,2,1.8498,1.7129,1.1831,7.4,0.0,
+true_physics_oracle,0,1.8498,0.0437,0.0235,97.64,1.0,
+true_physics_oracle,1,1.8498,0.0442,0.0246,97.61,1.0,
+true_physics_oracle,2,1.8498,0.0425,0.0194,97.7,1.0,
+sub_jepa_1step_cem,0,1.8498,2.0474,1.5528,-10.68,0.04,9.0
+sigreg_1step_cem,0,1.8498,0.428,0.378,76.86,0.52,5.5
+sub_jepa_1step_cem,1,1.8498,0.6633,0.6251,64.14,0.24,8.2
+sigreg_1step_cem,1,1.8498,0.4801,0.4167,74.05,0.32,5.5
+sub_jepa_1step_cem,2,1.8498,0.8116,0.7993,56.13,0.12,8.1
+sigreg_1step_cem,2,1.8498,0.44,0.4291,76.21,0.44,5.4
