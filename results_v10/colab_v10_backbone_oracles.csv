@@ -1,0 +1,4 @@
+backbone,oracle_agent_r2,oracle_bpos_r2,oracle_bori_r2,oracle_ori_mae_deg
+ijepa_16x16,0.9994,0.9988,0.9697,5.63
+dinov2_16x16,0.9995,0.9996,0.9939,2.47
+dinov2_24x24,0.9998,0.9996,0.9935,2.22
