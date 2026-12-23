@@ -52,8 +52,10 @@ os.makedirs(OUT_DIR, exist_ok=True)
 CACHE_PATH = os.path.join(OUT_DIR, "cached_ijepa_vith14_features.pt")
 print("Output dir:", OUT_DIR)
 """),
-        code_cell("""# Cell 2: Install/verify transformers & scientific dependencies
-!pip -q install -U "transformers>=4.46.0" scikit-learn pandas matplotlib
+        code_cell("""# Cell 2: Verify dependencies without downgrading/upgrading Colab's preinstalled pandas/numpy
+import importlib.util
+if importlib.util.find_spec("transformers") is None:
+    get_ipython().system('pip -q install "transformers>=4.46.0,<5.0.0"')
 
 import numpy as np
 import pandas as pd
