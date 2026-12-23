@@ -1,0 +1,13 @@
+controller,backbone,use_cf_mask,seed,init_block_dist,final_block_dist,min_block_dist,block_dist_reduction_pct,final_agent_dist,final_ori_err_deg
+dinov2_16x16_raw_patch_cem,dinov2_16x16,False,0,1.4944,0.5823,0.3731,61.04,0.6383,58.73
+dinov2_16x16_cf_masked_cem,dinov2_16x16,True,0,1.4944,0.3251,0.1822,78.25,0.5553,89.8
+dinov2_16x16_raw_patch_cem,dinov2_16x16,False,1,1.4944,0.6151,0.4956,58.84,0.9767,52.44
+dinov2_16x16_cf_masked_cem,dinov2_16x16,True,1,1.4944,0.3202,0.1757,78.57,0.4628,79.52
+dinov2_16x16_raw_patch_cem,dinov2_16x16,False,2,1.4944,0.5767,0.4191,61.41,0.6362,61.81
+dinov2_16x16_cf_masked_cem,dinov2_16x16,True,2,1.4944,0.2786,0.1394,81.36,0.5855,92.47
+ijepa_16x16_raw_patch_cem,ijepa_16x16,False,0,1.4944,0.6524,0.4683,56.35,0.6135,82.32
+ijepa_16x16_cf_masked_cem,ijepa_16x16,True,0,1.4944,0.4566,0.3185,69.45,0.4564,80.72
+ijepa_16x16_raw_patch_cem,ijepa_16x16,False,1,1.4944,0.5342,0.4649,64.25,0.5795,81.89
+ijepa_16x16_cf_masked_cem,ijepa_16x16,True,1,1.4944,0.3667,0.2573,75.46,0.4744,77.73
+ijepa_16x16_raw_patch_cem,ijepa_16x16,False,2,1.4944,0.5887,0.5038,60.6,0.4999,61.52
+ijepa_16x16_cf_masked_cem,ijepa_16x16,True,2,1.4944,0.4674,0.3832,68.73,0.6137,59.81
