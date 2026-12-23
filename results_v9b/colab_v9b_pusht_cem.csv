@@ -1,0 +1,10 @@
+controller,seed,init_block_dist,final_block_dist,min_block_dist,block_dist_reduction_pct,final_agent_dist,final_ori_err_deg
+random_policy,0,1.4944,1.3772,1.3772,7.85,2.6799,50.71
+sub_jepa_1step_cem,0,1.4944,0.6406,0.4011,57.14,0.4751,43.68
+sigreg_1step_cem,0,1.4944,0.5202,0.3019,65.19,0.2881,41.16
+random_policy,1,1.4944,1.3909,1.3905,6.93,2.6266,58.21
+sub_jepa_1step_cem,1,1.4944,0.7819,0.4465,47.68,0.5583,34.67
+sigreg_1step_cem,1,1.4944,0.6143,0.5034,58.9,0.3417,47.79
+random_policy,2,1.4944,1.3371,1.3371,10.53,2.3896,61.75
+sub_jepa_1step_cem,2,1.4944,0.5578,0.323,62.68,0.4378,40.94
+sigreg_1step_cem,2,1.4944,0.3507,0.2597,76.53,0.1862,32.3
