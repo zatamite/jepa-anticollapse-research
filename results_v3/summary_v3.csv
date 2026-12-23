@@ -1,0 +1,10 @@
+ctrl_rankme,ctrl_state_r2,ctrl_idm_r2,ctrl_drift_leak_r2,bg_drift_r2,ctrl_distractor_leak_r2,ctrl_rollout_mse_h10,method,seed,oracle_state_r2,oracle_idm_r2,passed_all_gates
+14.818,0.9105,0.3471,0.9088,0.9088,0.1438,0.10557,sub_jepa_idm_unfactored,0,0.9195,0.2376,False
+10.248,0.909,0.3572,0.9233,0.926,0.0057,0.13058,factored_no_ortho,0,0.9195,0.2376,False
+11.86,0.8579,0.3033,0.4383,0.7741,0.2692,0.19066,factored_ortho,0,0.9195,0.2376,False
+15.336,0.8349,0.2605,0.8811,0.8811,0.2478,0.10236,sub_jepa_idm_unfactored,1,0.86,0.1648,False
+9.885,0.8297,0.2541,0.8915,0.8791,0.0518,0.12277,factored_no_ortho,1,0.86,0.1648,False
+11.205,0.8011,0.2466,0.8414,0.3324,0.2279,0.11166,factored_ortho,1,0.86,0.1648,False
+14.56,0.8547,0.2887,0.9118,0.9118,0.1144,0.11486,sub_jepa_idm_unfactored,2,0.8862,0.174,False
+9.92,0.845,0.2947,0.9183,0.9218,0.028,0.1446,factored_no_ortho,2,0.8862,0.174,False
+11.157,0.8025,0.2688,0.6498,0.5698,0.2231,0.16435,factored_ortho,2,0.8862,0.174,False
