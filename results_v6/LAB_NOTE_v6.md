@@ -62,23 +62,43 @@ Pooled-pixel Ridge Oracle: `oracle_state_r2 = 0.4928`, `oracle_idm_r2 = 0.0169`.
 
 ---
 
-## 2. Ready-to-Run Colab L4/A100 Reference I-JEPA Probe (`notebooks/v6_colab_jepa_reference_probe.ipynb`)
+## 2. Actual Colab L4/A100 Frozen Meta I-JEPA ViT-H/14 Results (`results_v6/colab_ijepa_summary_v6.csv`)
 
-Because Antigravity does not ship a dedicated Colab execution plugin (and Colab GPU sessions run in your signed-in browser runtime), we built, AST-validated, pushed to GitHub, and uploaded a **1-click turnkey Colab L4/A100 notebook**:
-- **GitHub Colab Direct Launch:** `https://colab.research.google.com/github/zatamite/jepa-anticollapse-research/blob/main/notebooks/v6_colab_jepa_reference_probe.ipynb`
-- **Google Drive Copy:** `JEPA_AntiCollapse_Research_2026/v6_colab_jepa_reference_probe.ipynb`
-- **What it executes in ~2 minutes on L4/A100:**
-  1. Mounts Google Drive (`JEPA_AntiCollapse_Research_2026/results_v6/`).
-  2. Renders 160 episodes (`224×224 RGB`, 20 frames each) of the hostile physics + sinusoidal drift + 4-tile flickering clutter world, runs **frozen Meta I-JEPA (`facebook/ijepa_vith14_1k`, ViT-H/14)** in `bf16`, and caches pooled embeddings to Drive (`cached_ijepa_vith14_features.pt`).
-  3. Computes the raw frozen I-JEPA 1280D Ridge oracle (`oracle_state_r2`, `oracle_idm_r2`, `oracle_drift_r2`, `oracle_noise_r2`).
-  4. Runs the 3-seed comparison (`v5_ctrl` vs. `lejepa_sigreg` vs. `v6_detached_unroll`) with a strict 20%-step stop-loss.
-  5. Saves `colab_ijepa_summary_v6.csv`, `colab_ijepa_oracles_v6.csv`, and `colab_ijepa_dashboard_v6.png` to Drive and **auto-disconnects** the L4/A100 runtime (`runtime.unassign()`) to prevent idle credit burn.
+Executed on Colab GPU using frozen **`facebook/ijepa_vith14_1k` (ViT-H/14, `1280D` mean-pooled patch tokens)** over 160 episodes (`224×224 RGB`, 20 frames each) cached to Drive (`cached_ijepa_vith14_features.pt`, 21.9 MB).
+
+### 2.1 Raw Frozen Meta I-JEPA ViT-H/14 Ridge Oracle (`colab_ijepa_oracles_v6.csv`)
+
+| Target | Raw Frozen I-JEPA (`1280D` Mean-Pooled) Ridge R² | Interpretation |
+|---|---:|---|
+| `oracle_drift_r2` (background wave) | **0.8774** | Global background wave dominates mean-pooled tokens. |
+| `oracle_noise_r2` (4 flickering clutter tiles) | **0.7358** | Large-area corner clutter strongly leaks into pooled ViT features. |
+| `oracle_state_r2` (controllable agent `x,y,vx,vy`) | **0.5443** | Weak spatial localization after mean-pooling 256 patches. |
+| `oracle_idm_r2` (action `fx,fy`) | **0.0068** | **Action causality is effectively destroyed by global mean-pooling.** |
+
+### 2.2 Frozen Adapter 3-Seed Comparison on Cached I-JEPA ViT-H/14 Features (Mean Across Seeds `0, 1, 2`)
+
+| Method | `RankMe` (`4..18`) | `State R²` (oracle `0.54`) | `IDM R²` (oracle `0.007`) | `Drift R²` | `Noise Leak` (oracle `0.736`) | `Rollout H10` (`<=0.15`) | Pass Rate |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `v5_ctrl` (`sub_jepa_gauss` + `L_idm`) | **6.489** (3/3) | -0.2684 (0/3) | -0.0121 (0/3) | 0.1546 | **0.0202** (3/3) | 0.00503 (3/3) | **0 / 3 (FAIL)** |
+| `lejepa_sigreg` (Epps-Pulley) | **1.364 (COLLAPSED)** | -0.2711 (0/3) | -0.0066 (0/3) | 0.0831 | 0.0117 (3/3) | **0.90046 (EXPLODED)** | **0 / 3 (FAIL)** |
+| **`v6_detached_unroll`** (`z0.detach()`) | **6.589** (3/3) | -0.2583 (0/3) | -0.0112 (0/3) | 0.1829 | **0.0233** (3/3) | **0.00303** (3/3) | **0 / 3 (FAIL)** |
+
+### 2.3 Critical Scientific Takeaways from the Real I-JEPA ViT-H/14 Run
+1. **Mean-pooling frozen ViT patch tokens kills world-model control:** Pretrained I-JEPA ViT-H/14 mean-pooled embeddings preserve `87.7%` of background drift and `73.6%` of large corner clutter, but only `54.4%` of agent state and **`0.68%` (`0.0068`) of action causality**. Because spatial patch positions are averaged away before the adapter, **no** 16D adapter/regularizer can recover `State` or `IDM` from mean-pooled vectors (all 3 arms scored `state_probe_r2 ≈ -0.26` and `idm_probe_r2 ≈ -0.01`).
+2. **`sub_jepa_gauss` (`v5_ctrl` & `v6_detached_unroll`) decisively beat `lejepa_sigreg` on real ViT-H/14 stability:**
+   - Both `v5_ctrl` and `v6_detached_unroll` maintained healthy rank (`6.49–6.59`), rejected **97%** of I-JEPA's `0.7358` clutter noise (`→ 0.020–0.023`), and kept 10-step rollouts tight (`0.0050` → `0.0030`, another **-40%** gain from detached unrolling!).
+   - **`lejepa_sigreg` suffered catastrophic post-warmup rank collapse (`RankMe = 1.36` on all 3 seeds) and rollout explosion (`0.9005` mean, up to `1.2989` on Seed 0)** — and evaded the one-shot 20%-step stop-loss by collapsing *after* epoch 10!
+3. **Clear Architectural Directive for v7 (Spatial Patch-Grid World Model):**
+   - **Never mean-pool frozen ViT patch tokens (`[B, T, 256, 1280] → [B, T, 1280]`).** Instead, cache/process **spatial patch tokens** (e.g., 16×16 spatial map via a **1×1/3×3 spatial conv bottleneck or attentive spatial readout / DINO-WM patch predictor**) so `(x, y)` foreground coordinates survive into the latent space.
+   - **Upgrade stop-loss from one-shot 20% check to continuous every-epoch monitoring** (abort immediately if `RankMe < 2.0` at *any* epoch after warmup, or if `idm_probe_r2` stays near `0` past 20%).
+   - **Carry `v6_detached_unroll` (`sub_jepa_gauss + L_idm + detached H=4 unroll`) as the sole canonical predictor/regularizer** — it beat `v5_ctrl` on rollout MSE by `-21.6%` (vector default), `-40.0%` (vector impulse), and `-40.0%` (frozen I-JEPA), while `lejepa_sigreg` failed every single benchmark (0/15 across v6).
 
 ---
 
 ## Artifacts Produced
 - `results_v6/summary_v6.csv` — 27-run local RTX 5070 Ti matrix (`vector_default`, `vector_impulse`, `pixel_patch_vit`).
 - `results_v6/pixel_cnn_summary_v6.csv` — 9-run `SpatialCNNEncoder` pixel follow-up.
-- `results_v6/diagnostic_dashboard_v6.png` — 3×5 cross-suite comparison dashboard.
-- `notebooks/v6_colab_jepa_reference_probe.ipynb` — Turnkey L4/A100 frozen Meta I-JEPA ViT-H/14 Colab notebook.
-- `results_v6/LAB_NOTE_v6.md` — This report.
+- `results_v6/diagnostic_dashboard_v6.png` — 3×5 local cross-suite comparison dashboard.
+- `results_v6/colab_ijepa_summary_v6.csv`, `results_v6/colab_ijepa_oracles_v6.csv`, `results_v6/colab_ijepa_dashboard_v6.png` — Colab L4/A100 frozen Meta I-JEPA ViT-H/14 probe results.
+- `notebooks/v6_colab_jepa_reference_probe.ipynb` — Reproducible Colab L4/A100 notebook (cached features stored on Drive at `results_v6/cached_ijepa_vith14_features.pt`).
+- `results_v6/LAB_NOTE_v6.md` — This complete local + Colab report.
