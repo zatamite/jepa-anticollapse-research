@@ -1,5 +1,8 @@
 # Action-Conditioned Visual JEPA World Models Under Distractors (`v1–v14`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25582815.svg)](https://doi.org/10.5281/zenodo.25582815)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A falsification-first empirical study investigating anti-collapse objectives, background-drift immunity, rigid-body contact torque imagination, and zero-supervision counterfactual action masking in visual JEPA world models.
 
 📕 **Download the formatted 5-page PDF paper:** [`paper/JEPA_Distractor_WorldModels_v1_v14.pdf`](paper/JEPA_Distractor_WorldModels_v1_v14.pdf) *(LaTeX source: [`paper/main.tex`](paper/main.tex))*  

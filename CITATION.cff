@@ -7,6 +7,7 @@ authors:
     name: "Zatam"
 repository-code: "https://github.com/zatamite/jepa-anticollapse-research"
 url: "https://github.com/zatamite/jepa-anticollapse-research"
+doi: "10.5281/zenodo.25582815"
 license: MIT
 version: "1.0.0"
 date-released: "2026-12-23"

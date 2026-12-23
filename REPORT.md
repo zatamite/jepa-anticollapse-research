@@ -1,6 +1,7 @@
 # From Collapse to Contact Torque: A Falsification-First Empirical Study of Action-Conditioned Visual JEPA World Models Under Distractors (`v1–v14`)
 
 **Date:** December 2026  
+**DOI:** `https://doi.org/10.5281/zenodo.25582815`  
 **Repository:** `https://github.com/zatamite/jepa-anticollapse-research`  
 **Compute:** Local NVIDIA RTX 5070 Ti Laptop GPU (`12 GB VRAM`) + Google Colab L4 / A100 GPUs  
 **Experimental Discipline:** 17 sequential, pre-registered falsification experiments (`v1–v14`), evaluated across 3 random seeds (`0, 1, 2`) on frozen representations with explicit anti-cheating controls (`raw-obs oracles`, `static-copy baselines`, and `mismatched-clutter closed-loop CEM`).
