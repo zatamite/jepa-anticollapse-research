@@ -1,0 +1,13 @@
+controller,arm,mask_steps,seed,init_block_dist,final_block_dist,min_block_dist,block_dist_reduction_pct,final_agent_dist,final_ori_err_deg
+conv150_cf1,conv_150ep_mse,1,0,1.4944,0.3423,0.1918,77.09,0.3752,75.14
+vit600_mse_cf1,vit_600ep_mse,1,0,1.4944,0.2224,0.0994,85.12,0.3052,78.87
+vit600_l1cos_cf1,vit_600ep_l1cos_h5,1,0,1.4944,0.2964,0.1726,80.16,0.2232,72.12
+vit600_l1cos_cf3,vit_600ep_l1cos_h5,3,0,1.4944,0.251,0.1055,83.2,0.2789,75.64
+conv150_cf1,conv_150ep_mse,1,1,1.4944,0.3733,0.1426,75.02,0.4216,58.16
+vit600_mse_cf1,vit_600ep_mse,1,1,1.4944,0.212,0.0837,85.82,0.2954,58.55
+vit600_l1cos_cf1,vit_600ep_l1cos_h5,1,1,1.4944,0.2325,0.0993,84.44,0.3303,80.45
+vit600_l1cos_cf3,vit_600ep_l1cos_h5,3,1,1.4944,0.4037,0.1608,72.99,0.3945,76.56
+conv150_cf1,conv_150ep_mse,1,2,1.4944,0.4026,0.1635,73.06,0.3336,94.0
+vit600_mse_cf1,vit_600ep_mse,1,2,1.4944,0.3613,0.1797,75.82,0.1756,70.16
+vit600_l1cos_cf1,vit_600ep_l1cos_h5,1,2,1.4944,0.2907,0.0762,80.55,0.1193,59.98
+vit600_l1cos_cf3,vit_600ep_l1cos_h5,3,2,1.4944,0.2512,0.1108,83.19,0.3115,76.17
