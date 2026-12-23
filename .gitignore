@@ -27,3 +27,7 @@ jepa_anticollapse_research_bundle_v5.zip
 Thumbs.db
 .vscode/
 .idea/
+
+# Private local webcam clips (never commit raw video/frames)
+results_v9c/raw_clips/
+*.npz

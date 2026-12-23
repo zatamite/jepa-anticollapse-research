@@ -25,7 +25,7 @@ def find_lab_notes() -> list[tuple[str, Path]]:
     if v1.exists():
         candidates.append(((1, ""), "v1", v1))
     for p in Path(".").glob("results_v*/LAB_NOTE_v*.md"):
-        m = re.search(r"v(\d+)([a-z]*)", p.name.lower())
+        m = re.search(r"v(\d+)([a-z0-9]*)", p.name.lower())
         if m:
             num, suffix = int(m.group(1)), m.group(2)
             ver = f"v{num}{suffix}"

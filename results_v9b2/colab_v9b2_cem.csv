@@ -1,0 +1,10 @@
+arm,seed,init_block_dist,final_block_dist,min_block_dist,block_dist_reduction_pct,final_agent_dist,final_ori_err_deg
+with_pool_baseline,0,1.4944,0.5125,0.2864,65.71,0.3128,39.01
+pure_softmax_no_pool,0,1.4944,0.5719,0.4583,61.73,0.2989,37.53
+pure_softmax_moments,0,1.4944,0.525,0.4133,64.87,0.3598,43.11
+with_pool_baseline,1,1.4944,0.5657,0.4362,62.15,0.3226,37.53
+pure_softmax_no_pool,1,1.4944,0.3835,0.2638,74.34,0.1132,43.12
+pure_softmax_moments,1,1.4944,0.4814,0.3929,67.79,0.1558,60.03
+with_pool_baseline,2,1.4944,0.4717,0.3657,68.44,0.2288,43.45
+pure_softmax_no_pool,2,1.4944,0.4625,0.4056,69.05,0.2746,37.52
+pure_softmax_moments,2,1.4944,0.412,0.3276,72.43,0.1909,34.01
