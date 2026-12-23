@@ -1,0 +1,13 @@
+arm,seed,init_block_dist,final_block_dist,min_block_dist,block_dist_reduction_pct,final_agent_dist,final_ori_err_deg
+ijepa16_baseline,0,1.4944,0.4623,0.4057,69.07,0.2546,36.45
+ijepa16_frozen_next_raw,0,1.4944,0.4602,0.2617,69.21,0.3838,35.62
+ijepa16_frozen_next_highpass,0,1.4944,0.6603,0.2596,55.81,0.5966,33.93
+ijepa16_baseline,1,1.4944,0.3615,0.2721,75.81,0.1611,38.26
+ijepa16_frozen_next_raw,1,1.4944,0.5404,0.2915,63.84,0.502,47.11
+ijepa16_frozen_next_highpass,1,1.4944,0.6012,0.2394,59.77,0.4405,50.22
+ijepa16_baseline,2,1.4944,0.5451,0.4213,63.52,0.2964,37.73
+ijepa16_frozen_next_raw,2,1.4944,0.6616,0.4387,55.73,0.3328,54.8
+ijepa16_frozen_next_highpass,2,1.4944,0.7212,0.3498,51.74,0.5217,42.12
+dinov2_16_frozen_next_highpass,0,1.4944,0.6998,0.3101,53.18,0.6638,32.98
+dinov2_16_frozen_next_highpass,1,1.4944,0.6427,0.3187,56.99,0.5148,48.57
+dinov2_16_frozen_next_highpass,2,1.4944,0.4884,0.3047,67.32,0.455,31.28
