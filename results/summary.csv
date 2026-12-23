@@ -1,0 +1,16 @@
+backbone_rankme,dead_dims,state_probe_r2,drift_leak_r2,distractor_leak_r2,idm_probe_r2,rollout_mse_h10,method,seed,passed_all_gates
+21.291,0,0.3668,0.5308,0.6968,-0.0099,0.04715,baseline_ema,0,False
+21.309,0,0.4131,0.5498,0.6945,0.0107,0.0384,baseline_ema,1,False
+19.358,0,0.2769,0.6116,0.7056,0.0012,0.0649,baseline_ema,2,False
+10.025,0,0.2812,0.4261,0.6444,-0.015,0.92556,vicreg_projector,0,False
+12.362,0,0.375,0.5304,0.6802,-0.0009,0.35464,vicreg_projector,1,False
+10.003,0,0.2484,0.5723,0.6541,-0.0057,0.77087,vicreg_projector,2,False
+26.741,0,0.4277,0.6341,0.7251,-0.0088,0.30395,sacreg_backbone,0,False
+25.913,0,0.4375,0.6337,0.7396,0.0031,0.28932,sacreg_backbone,1,False
+26.211,0,0.3256,0.6687,0.7205,-0.0164,0.31181,sacreg_backbone,2,False
+12.327,0,0.2789,0.4989,0.6502,-0.0213,0.33961,sub_jepa_gauss,0,False
+13.738,0,0.3948,0.5172,0.6943,-0.0046,0.18249,sub_jepa_gauss,1,False
+12.398,0,0.281,0.5568,0.6639,-0.0009,0.43537,sub_jepa_gauss,2,False
+26.741,0,0.4277,0.6341,0.7251,-0.0088,0.30396,cjrpt,0,False
+25.913,0,0.4375,0.6337,0.7396,0.0031,0.28933,cjrpt,1,False
+26.212,0,0.326,0.6681,0.7205,-0.0163,0.31203,cjrpt,2,False

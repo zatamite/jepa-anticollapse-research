@@ -1,0 +1,25 @@
+# Virtual environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Model weights & large caches
+*.safetensors
+*.ckpt
+*.gguf
+*.pth
+*.pt
+*.onnx
+cache/
+datasets/
+
+# Original downloaded archive (contents are tracked unpacked)
+jepa_anticollapse_research_bundle.zip
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

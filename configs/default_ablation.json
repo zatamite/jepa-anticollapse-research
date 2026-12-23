@@ -1,0 +1,22 @@
+{
+  "methods": [
+    "baseline_ema",
+    "vicreg_projector",
+    "sacreg_backbone",
+    "sub_jepa_gauss",
+    "cjrpt"
+  ],
+  "seeds": [0, 1, 2],
+  "train_episodes": 240,
+  "test_episodes": 80,
+  "episode_len": 40,
+  "obs_dim": 32,
+  "hidden_dim": 128,
+  "latent_dim": 32,
+  "batch_size": 32,
+  "epochs": 25,
+  "lr": 0.001,
+  "lambda_spec": 0.15,
+  "lambda_jac": 0.25,
+  "lambda_vol": 0.05
+}
