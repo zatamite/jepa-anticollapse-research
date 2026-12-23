@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: "From Collapse to Contact Torque: A Falsification-First Empirical Study of Action-Conditioned Visual JEPA World Models Under Distractors (v1-v14)"
+message: "If you use this research, code, or empirical benchmarks, please cite it using the metadata below."
+type: software
+authors:
+  - alias: zatamite
+    name: "Zatam"
+repository-code: "https://github.com/zatamite/jepa-anticollapse-research"
+url: "https://github.com/zatamite/jepa-anticollapse-research"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-23"
+keywords:
+  - JEPA
+  - world models
+  - DINOv2
+  - anti-collapse
+  - SIGReg
+  - counterfactual action controllability
+  - PushT
+  - visual model predictive control
+  - CEM
+abstract: >
+  A 17-experiment, falsification-first empirical study (v1-v14) of action-conditioned
+  visual JEPA world models under heavy background drift and flickering distractors.
+  Demonstrates (1) 6.1x background drift elimination in 16D adapters via global-pool removal
+  (PureSoftmaxAdapter + SIGReg), (2) the JEPA Lazy Dynamics Shortcut whereby unsupervised 16D
+  bottlenecks erase rigid-body rotation despite 97-99.4% backbone visibility, and (3)
+  zero-supervision Counterfactual Action-Controllability M(F) = Var_a[P(F, a)] for both
+  self-bootstrapped training (CF-Train) and planning (CF-Masked CEM), reaching 98.0% Step-5
+  (5.21 deg MAE, 96.5% torque correlation) open-loop spin accuracy and 83.4% closed-loop
+  PushT distance reduction under mismatched clutter (+23.0 pts over standard DINO-WM).

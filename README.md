@@ -2,7 +2,8 @@
 
 A falsification-first empirical study investigating anti-collapse objectives, background-drift immunity, rigid-body contact torque imagination, and zero-supervision counterfactual action masking in visual JEPA world models.
 
-📄 **Read the full technical report:** [`REPORT.md`](REPORT.md)  
+📕 **Download the formatted 5-page PDF paper:** [`paper/JEPA_Distractor_WorldModels_v1_v14.pdf`](paper/JEPA_Distractor_WorldModels_v1_v14.pdf) *(LaTeX source: [`paper/main.tex`](paper/main.tex))*  
+📄 **Read the full Markdown technical report:** [`REPORT.md`](REPORT.md)  
 📒 **Complete 17-experiment raw lab log (`v1–v14`):** [`results/JEPA_MASTER_LAB_LOG.md`](results/JEPA_MASTER_LAB_LOG.md)
 
 ![Master Summary Figure (v1-v14)](results/master_paper_figure.png)

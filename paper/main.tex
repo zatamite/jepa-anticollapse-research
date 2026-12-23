@@ -1,0 +1,99 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black,
+  citecolor=blue!60!black
+}
+
+\title{\textbf{From Collapse to Contact Torque: A Falsification-First Empirical Study of Action-Conditioned Visual JEPA World Models Under Distractors (v1--v14)}}
+\author{Zatam (\texttt{zatamite}) \\ Independent Researcher \\ \texttt{https://github.com/zatamite/jepa-anticollapse-research}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Joint-Embedding Predictive Architectures (JEPAs) promise fast, pixel-free imagination for visual planning, yet struggle under realistic distractors with three recurring failure modes: (1) representational collapse or noise inflation, (2) background-drift contamination, and (3) erasure of low-area physical degrees of freedom such as rigid-body rotation. Through 17 sequential, pre-registered falsification experiments (\texttt{v1--v14}, 3 seeds each) spanning synthetic vector physics, pixel-rendered point-mass control, contact-rich rigid-body pushing (PushT via \texttt{pymunk} under 4D drifting sinusoidal backgrounds and 4 neon flickering corner clutter tiles), and a local live-webcam sensor stress test, we isolate three core empirical findings:
+(1) In compact 16D learned adapters, deleting a single $2{\times}2$ global average-pooling branch (\texttt{PureSoftmaxAdapter} + \texttt{LeJEPA SIGReg} + explicit inverse dynamics $\mathcal{L}_{\mathrm{IDM}}$) slashes background drift leak by $6.1\times$ ($0.465 \to 0.076\,R^2$; down from $0.902$ in vector JEPA), eliminates corner clutter ($0\%$), and boosts closed-loop point-mass CEM to $75.7\%$ ($3.2\times$ higher exact goal hits than covariance regularization).
+(2) We expose the \emph{JEPA Lazy Dynamics Shortcut}: although frozen \texttt{I-JEPA} $16{\times}16$ ($0.970\,R^2$, $5.63^\circ$) and \texttt{DINOv2} $16{\times}16 / 24{\times}24$ ($0.994\,R^2$, $2.22^\circ$--$2.47^\circ$) cleanly encode T-block orientation $(\cos\theta, \sin\theta)$, every unsupervised 16D bottleneck erases rotation ($R^2 \approx 0.00$, ${\sim}80^\circ$ MAE) because ${<}1.5\%$-area contact torque loses capacity to $75\%$-area background dynamics.
+(3) Dropping the 16D bottleneck for a 6-layer Action-Conditioned Spatial Patch Transformer (\texttt{AdaLN-ViT}) over frozen \texttt{DINOv2} patches and computing zero-supervision \emph{Counterfactual Action-Controllability} $M(F)_{h,w} = \operatorname{Var}_{a \in \mathcal{A}}[P_{\mathrm{spatial}}(F,a)_{h,w}]$ automatically segments the controllable pusher and T-block ($85.0\%$ mask concentration; ${\sim}0.0$ on neon clutter and drifting waves). Using $M(F)$ at planning time (\texttt{CF-Masked CEM}) beats standard DINO-WM by $+23.0$ percentage points under mismatched clutter ($60.4\% \to 83.4\%$, $0.100$ min distance). Bootstrapping $1 + 12\cdot\operatorname{sg}(M_{\mathrm{union}})$ back into training (\texttt{CF-Train}) at $24{\times}24$ ($336\text{px}$) resolution shatters the open-loop rigid-body rotation wall across 9/9 runs, achieving $98.0\%$ Step-5 ($5.21^\circ$ MAE, $96.5\%$ $\Delta\theta$ correlation) and $90.1\%$ Step-10 ($13.41^\circ$ MAE, $89.5\%$ $\Delta\theta$ correlation) versus $25.96^\circ / 47.76^\circ$ for the static-copy anti-cheating baseline.
+\end{abstract}
+
+\section{Introduction and Experimental Discipline}
+Self-supervised world models are notoriously vulnerable to subtle evaluation artifacts: latent shrinkage masquerading as low rollout MSE, background matching disguised as visual goal reaching, and static-copy inertia masquerading as rotation prediction. Every experiment in our 17-version ablation ladder (\texttt{v1--v14}) enforced five hard anti-cheating rules:
+\begin{enumerate}
+  \item \textbf{Frozen-Encoder Evaluation Only:} All state, orientation, inverse dynamics (IDM), background drift, and corner-noise probes are fit strictly on frozen representations and evaluated on held-out test episodes.
+  \item \textbf{Scale-Invariant Rollout Metrics:} Raw latent MSE is replaced by variance-normalized Rollout NMSE and open-loop imagined physical state $R^2$.
+  \item \textbf{Static-Copy Anti-Cheating Control:} On PushT, copying $F(0)$ yields $0.766\,R^2$ ($25.96^\circ$ MAE) at $h{=}5$ and $0.402\,R^2$ ($47.76^\circ$) at $h{=}10$. Models are credited with learning contact torque only when beating \texttt{static\_copy\_baseline} on episodes rotating ${>}15^\circ$ with high Pearson correlation between imagined $\Delta\hat{\theta}$ and true $\Delta\theta$.
+  \item \textbf{Mismatched-Clutter Closed-Loop CEM:} Every visual goal image $I_{\mathrm{goal}}$ uses an intentionally mismatched sinusoidal background wave phase and different random corner clutter tiles than the live rollout.
+  \item \textbf{Three-Seed Reporting \& Candid Failure Logging:} Every ablation runs across seeds $\{0, 1, 2\}$ and records negative results openly.
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../results/master_paper_figure.png}
+  \caption{\textbf{Empirical Summary Across 17 Experiments (\texttt{v1--v14}, 3-Seed Means).} \textbf{(A)} Deleting the $2{\times}2$ global pool branch in 16D adapters slashes background drift leak $6.1\times$ ($0.465 \to 0.076$). \textbf{(B)} Closed-loop PushT visual CEM under mismatched clutter climbs from $8.4\%$ (random) and $60.4\%$ (standard DINO-WM) to $83.4\%$ with $24{\times}24$ \texttt{AdaLN-ViT} + \texttt{CF-Train} + \texttt{CF-Mask}. \textbf{(C--D)} Open-loop rigid-body orientation MAE on ${>}15^\circ$-rotated test episodes drops to $5.21^\circ$ at $h{=}5$ ($96.5\%$ $\Delta\theta$ correlation) and $13.41^\circ$ at $h{=}10$, decisively beating \texttt{static\_copy\_baseline}.}
+  \label{fig:master}
+\end{figure}
+
+\section{Falsification Arc (v1--v14): What Failed and Why}
+Across synthetic vector worlds (\texttt{v1--v5}), pixel point-mass physics (\texttt{v6--v9A}), contact-rich PushT (\texttt{v9B--v14}), and a live local RTX~5070~Ti webcam stress test (\texttt{v9C}), ten candidate mechanisms were explicitly falsified:
+\begin{itemize}
+  \item \textbf{\texttt{v1--v3}:} Active \texttt{action\_jacobian\_hinge} triggered Jacobian gaming; inert \texttt{rank\_floor} smuggled low-amplitude noise; symmetric \texttt{factored\_ortho} ($z{=}[z_{\mathrm{ctrl}}, z_{\mathrm{bg}}]$) failed $0/3$ via the \emph{1-step autonomous predictability trap} ($z_{\mathrm{bg}}$ stole true state at $0.85\,R^2$).
+  \item \textbf{\texttt{v6}:} Scratch pixel ViT/CNN and mean-pooled frozen \texttt{I-JEPA} ($1280\text{D}$) failed completely ($\text{State } R^2 = -0.27$, $\text{IDM } R^2 = 0.007$). Preserving the $16{\times}16$ spatial grid (\texttt{v7--v8}) vaulted \texttt{sigreg\_1step} to $3/3$ pass ($0.905$ state, $0.836$ Step-10 imagined state, $75.7\%$ closed-loop CEM in \texttt{v9A} vs.\ $36.5\%$ for \texttt{sub\_jepa\_1step}, which diverged on Seed~0).
+  \item \textbf{\texttt{v9B-2}:} Removing global $2{\times}2$ average pooling from \texttt{SpatialPatchAdapter} (\texttt{PureSoftmaxAdapter}, 32 localized $(x_k, y_k)$ keypoints only) reduced PushT background drift leak $6.1\times$ ($0.4646 \to 0.0756$) with $0\%$ corner clutter leak and $23\%$ lower rollout NMSE ($0.1766 \to 0.1363$).
+  \item \textbf{\texttt{v9C} (Live Webcam, Non-Causal):} On real local RTX~5070~Ti camera streams ($\sim 125\text{ FPS}$), \texttt{PureSoftmaxAdapter} damped static auto-exposure flicker $3.45\times$ ($4.86$ vs.\ $1.81$ Motion/Flicker SNR), but removing $\mathcal{L}_{\mathrm{IDM}}$ on 180 sequential frames caused low-rank collapse ($\mathrm{RankMe} = 2.91$, passive NMSE $= 3.33$, post-occlusion cosine $-0.117$).
+  \item \textbf{\texttt{v10--v11} (Lazy Dynamics Shortcut):} Full-resolution supervised spatial probing proved frozen \texttt{I-JEPA} $16{\times}16$ ($0.970\,R^2$, $5.63^\circ$) and \texttt{DINOv2} $16{\times}16/24{\times}24$ ($0.994\,R^2$, $2.22^\circ$--$2.47^\circ$) already resolve T-block rotation, yet every unsupervised 16D model erased it ($R^2 \approx 0.00$, ${\sim}80^\circ$). Dense next-frame raw and $5{\times}5$ high-pass decoders (\texttt{v11}) failed $0/3$, exploding drift $6.5$--$8.2\times$ ($0.49$--$0.62$) because $75\%$-area background overwhelmed ${<}1.5\%$-area stem rotation.
+\end{itemize}
+
+\section{Spatial Patch-Token World Model with Counterfactual Action-Controllability (\texttt{v12--v14})}
+Dropping the 16D bottleneck entirely, we train a residual 6-layer Action-Conditioned Spatial Patch Transformer (\texttt{AdaLN-ViT}, $d{=}256$, $8$ heads) directly on frozen \texttt{DINOv2} spatial grids ($16{\times}16{\times}64$ or $24{\times}24{\times}64$) with $H{=}3$ rollout loss. To eliminate background-distractor interference with zero external segmenters or supervision, we define the normalized \textbf{Counterfactual Action-Controllability Mask}:
+\begin{equation}
+  M(F)_{h,w} = \frac{\operatorname{Var}_{a \in \mathcal{A}}\!\left[P_{\mathrm{spatial}}(F, a)_{h,w}\right]}{\max_{h',w'} \operatorname{Var}_{a \in \mathcal{A}}\!\left[P_{\mathrm{spatial}}(F, a)_{h',w'}\right]} \in [0, 1].
+\end{equation}
+As shown in Figure~\ref{fig:cfmask}, $M(F)$ concentrates $85.0\%$ of its energy strictly on the pusher and T-block while zeroing out all four neon flickering corner tiles and the drifting sinusoidal background.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../results_v12/colab_v12_counterfactual_masks.png}
+  \caption{\textbf{Emergent Zero-Supervision Counterfactual Segmentation (\texttt{v12}, Seed 0).} Top: raw PushT frames with drifting sinusoidal backgrounds and neon flickering corner clutter. Bottom: $M(F) = \operatorname{Var}_a[P_{\mathrm{spatial}}(F,a)]$ isolates the controllable pusher and T-block while suppressing background waves and corner clutter to ${\sim}0.0$.}
+  \label{fig:cfmask}
+\end{figure}
+
+In \texttt{v14} (A100, 1,200 train / 120 held-out test PushT episodes), we introduce \textbf{Self-Bootstrapped \texttt{CF-Train}}: after an 8-epoch warmup, each training rollout step is weighted by $w = 1 + 12\cdot\operatorname{sg}(\max(M(F_0), M(F_H)))$ (normalized to unit spatial mean). At test time, \texttt{CF-Masked CEM} minimizes weighted patch L1 distance using $(M(F_{\mathrm{curr}}) + M(F_{\mathrm{goal}}))^{1.5}$. Table~\ref{tab:v14} summarizes the controlled 3-seed A100 ablation.
+
+\begin{table}[h]
+\centering
+\small
+\caption{\textbf{\texttt{v14} Controlled A100 Ablation (3-Seed Means, 120 Held-Out PushT Episodes).} Both self-bootstrapped \texttt{CF-Train} and $24{\times}24$ lever-arm resolution independently improve open-loop rigid-body torque prediction, shattering \texttt{static\_copy\_baseline} on 9/9 runs.}
+\label{tab:v14}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Arm (6L AdaLN-ViT, 1,200 eps)} & \textbf{BPos $h{=}10$} & \textbf{BOri $h{=}5$} & \textbf{BOri $h{=}10$} & \textbf{Rot MAE $h{=}5$} & \textbf{Rot MAE $h{=}10$} & \textbf{$\Delta\theta$ Corr $h{=}5$} & \textbf{Std CEM \%} \\
+\midrule
+\texttt{static\_copy\_baseline} & 0.33 & 0.766 & 0.402 & $25.96^\circ$ & $47.76^\circ$ & 0.000 & --- \\
+\texttt{vit16\_1200\_uniform} & 0.9688 & 0.9258 & 0.7790 & $10.79^\circ$ & $20.38^\circ$ & 0.7196 & 82.90\% \\
+\texttt{vit16\_1200\_cf\_train} & 0.9701 & 0.9411 & 0.8201 & $9.09^\circ$ & $18.14^\circ$ & 0.8215 & 79.54\% \\
+\textbf{\texttt{vit24\_1200\_cf\_train}} & \textbf{0.9739} & \textbf{0.9795} & \textbf{0.9006} & \textbf{$5.21^\circ$} & \textbf{$13.41^\circ$} & \textbf{0.9651} & \textbf{83.39\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Honest Limitations and Future Directions}
+We explicitly highlight five boundaries of our study:
+(1) \textbf{Frozen Foundation Backbone:} Spatial patch-token world modeling avoids visual encoder collapse by freezing pretrained \texttt{DINOv2}; it does not solve end-to-end pixel JEPA pretraining from scratch.
+(2) \textbf{Fixed-Camera Assumption:} Naive $\operatorname{Var}_a[P(F,a)]$ assumes a stationary camera; moving egocentric cameras require ego-motion factorization so camera pan/tilt does not illuminate the entire background.
+(3) \textbf{Myopic Planner Horizon:} Despite $5.21^\circ$ open-loop spin accuracy, our 6-step greedy CEM planner only achieved $4$--$19\%$ orientation reduction on dedicated rotation-stress tasks (passing through $13.39^\circ$ mid-episode on standard goals before over-pushing), indicating that multi-phase "orbit around the stem" maneuvers require longer-horizon planners ($H{=}12$--$15$ MPPI) or a distilled policy.
+(4) \textbf{Synthetic Clutter \& Single Contact Domain:} Validating \texttt{CF-Train} and \texttt{CF-Masked CEM} under real moving natural-video clutter and 3D MuJoCo/DMControl benchmarks remains essential future work.
+(5) \textbf{\texttt{CF-Train} Efficiency:} Caching $M(F)$ per episode and refreshing every 5 epochs will eliminate the $3.7\times$ per-batch mask recomputation overhead observed in \texttt{v14}.
+
+\end{document}
