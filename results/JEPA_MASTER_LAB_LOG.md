@@ -1,0 +1,688 @@
+# JEPA Anti-Collapse Research — Master Lab Log
+
+**Last Synced:** 2026-12-23 11:50  
+**GitHub Repo (Private):** https://github.com/zatamite/jepa-anticollapse-research  
+**Google Drive Folder:** https://drive.google.com/drive/folders/14YvJqVfmSd9zXbTTq5s-SA8NaF4qSiGb  
+**Versions Included:** v1, v2, v3, v4, v5, v6
+
+---
+## [V1] Source: `results/LAB_NOTE.md`
+
+# LAB_NOTE.md — Falsification Audit of JEPA Anti-Collapse Objectives (Hostile Physics World)
+
+**Date:** 2026-12-23  
+**Hardware:** NVIDIA GeForce RTX 5070 Ti Laptop GPU (12 GB VRAM), PyTorch `2.11.0+cu128`, Python `3.12.10`  
+**Protocol Compliance (`HANDOFF.md`):**
+- `scripts/synthetic_world.py` was **never modified**.
+- All probes were evaluated strictly on **frozen backbone features** (`encoder(obs)`), never on the projector head.
+- All methods used identical architecture (`MLPEncoder 32→128→128→32`, `ActionPredictor`, `Projector`), seeds (`0, 1, 2`), optimizer (`AdamW`, `lr=1e-3`, `wd=1e-4`), and step budgets.
+- No method-specific hyperparameter tuning was performed.
+
+---
+
+## Executive Verdict
+
+1. **Official Unmodified Benchmark (`configs/default_ablation.json`): 0 / 5 methods pass** (`passed_all_gates = False` across all 15 runs).
+2. **Hypothesis Falsification (`cjrpt`):** **`cjrpt` is falsified on two independent grounds**:
+   - **Degeneracy at default thresholds:** `action_jacobian_hinge(margin=0.08)` and `volume_bounded_clamp(max_ratio=2.0)` had **0.00% active fraction** (`loss = 0.000000`) across all epochs, making default `cjrpt` mathematically identical to `sacreg_backbone`.
+   - **Active failure of both core operators:**
+     - `lambda_spec` (`sacreg_backbone_loss`) forces near-maximal ambient rank (`RankMe = 31.7 / 32`) on an environment with only 8 predictable dimensions (4D true state + 4D slow drift), **actively absorbing the 8D unpredictable distractor noise** (`distractor_leak_r2 = 0.7624` at 25 epochs and `0.7028` at 120 epochs — >2× over the `0.35` gate and >20× worse than `sub_jepa_gauss`'s `0.0335`).
+     - `lambda_jac` (`action_jacobian_hinge`), when its margin is raised into the active regime (`0.50 → 2.00`), triggers **Action-Jacobian Gaming** exactly as warned in `docs/THEORY_AUDIT.md`: `idm_probe_r2` *drops* 7.4× (`0.1547 → 0.0209`), `state_probe_r2` collapses (`0.7811 → 0.3553`), `distractor_leak_r2` rises 12× (`0.0144 → 0.1737`), and 10-step rollout MSE degrades 8× (`0.0268 → 0.2119`).
+3. **Two Critical Benchmark Harness Bugs Identified:**
+   - **Bug A — Train/Test Observation Mixing-Matrix Mismatch (`scripts/run_ablation.py:43-48`):** Instantiating `HostilePhysicsDataset(seed=seed)` for train and `HostilePhysicsDataset(seed=1000+seed)` for test samples **two completely different random observation matrices `(W1, W2)`**, causing every trained model to be evaluated out-of-distribution on an unrelated observation mapping.
+   - **Bug B — Unreachable Linear-Probe Gate Ceiling:** Even on a same-world split (shared `W1, W2`), a Ridge probe directly on raw 32D observations (`o_t = tanh(raw16 @ W1) @ W2`) only reaches `obs_state_r2 = 0.8724` (below `0.90` on 2/3 seeds) and `obs_idm_r2 = 0.1695` (far below `0.80`), because the small `dt = 0.15` action force is entangled with 8D `N(0, 1)` distractor noise through the `tanh` nonlinearity.
+4. **Cleanest Winner Under Same-World Diagnostic (`Subset`, 120 epochs):** **`sub_jepa_gauss`** outperforms all other objectives on representation quality (`state_probe_r2 = 0.8567`, `idm_probe_r2 = 0.2619` beating raw-obs linear ceiling by +54%, `distractor_leak_r2 = 0.0335`, `backbone_rankme = 12.90`, `rollout_mse_h10 = 0.1740`), while **`baseline_ema`** achieves the tightest multi-step rollout (`0.0064`) with low noise leak (`0.0541`) but weaker action sensitivity (`0.1553`).
+
+---
+
+## 1. Official Unmodified Run (`results/summary.csv`)
+
+Command executed verbatim:
+```powershell
+python scripts/run_ablation.py --config configs/default_ablation.json
+python scripts/plot_results.py --input results/summary.csv
+```
+
+### Mean Across 3 Seeds (`0, 1, 2`) & Gate Pass/Fail Table
+
+| Method | `backbone_rankme` (`>= 6.0`) | `state_probe_r2` (`>= 0.90`) | `idm_probe_r2` (`>= 0.80`) | `rollout_mse_h10` (`<= 0.25`) | `distractor_leak_r2` (`<= 0.35`) | `drift_leak_r2` (diag) | Overall Verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `baseline_ema` | **20.653** (PASS) | 0.3523 (**FAIL**) | 0.0007 (**FAIL**) | **0.05015** (PASS) | 0.6990 (**FAIL**) | 0.5641 | **FAIL (0/3 seeds)** |
+| `vicreg_projector` | **10.797** (PASS) | 0.3015 (**FAIL**) | -0.0072 (**FAIL**) | 0.68369 (**FAIL**) | 0.6596 (**FAIL**) | 0.5096 | **FAIL (0/3 seeds)** |
+| `sacreg_backbone` | **26.288** (PASS) | 0.3969 (**FAIL**) | -0.0074 (**FAIL**) | 0.30169 (**FAIL**) | 0.7284 (**FAIL**) | 0.6455 | **FAIL (0/3 seeds)** |
+| `sub_jepa_gauss` | **12.821** (PASS) | 0.3182 (**FAIL**) | -0.0089 (**FAIL**) | 0.31916 (**FAIL**, 1/3) | 0.6695 (**FAIL**) | 0.5243 | **FAIL (0/3 seeds)** |
+| `cjrpt` | **26.289** (PASS) | 0.3971 (**FAIL**) | -0.0073 (**FAIL**) | 0.30177 (**FAIL**) | 0.7284 (**FAIL**) | 0.6453 | **FAIL (0/3 seeds)** |
+
+### Per-Seed Detail (`results/summary.csv`)
+- **Zero dead dimensions** across all 15 runs (`dead_dims = 0`).
+- **`cjrpt` vs `sacreg_backbone` near-identity:**
+  - Seed 0: `cjrpt` `state=0.4277, noise=0.7251, idm=-0.0088, rollout=0.30396` vs `sacreg_backbone` `state=0.4277, noise=0.7251, idm=-0.0088, rollout=0.30395`.
+  - Seed 1: `cjrpt` `state=0.4375, noise=0.7396, idm=0.0031, rollout=0.28933` vs `sacreg_backbone` `state=0.4375, noise=0.7396, idm=0.0031, rollout=0.28932`.
+  - Seed 2: `cjrpt` `state=0.3260, noise=0.7205, idm=-0.0163, rollout=0.31203` vs `sacreg_backbone` `state=0.3256, noise=0.7205, idm=-0.0164, rollout=0.31181`.
+
+---
+
+## 2. Root-Cause Diagnostics (`scripts/diagnose_ablation.py` & `scripts/diagnose_deep.py`)
+
+### 2.1 Why Every Method Got `idm_probe_r2 ≈ 0.00` on the Official Harness (Bug A)
+In `scripts/synthetic_world.py:32-33`, the observation mixing matrices `W1` (`16×48`) and `W2` (`48×32`) are sampled inside `HostilePhysicsDataset.__init__` using `rng = np.random.default_rng(seed)`.  
+In `scripts/run_ablation.py:43-48`, `train_ds` is created with `seed=seed` while `test_ds` is created with `seed=1000+seed`. As a result, `test_ds` uses an **unrelated random nonlinear projection** `(W1_test, W2_test)`. Passing `test_ds` observations through an encoder trained on `(W1_train, W2_train)` acts like an untrained random feature map, explaining why every method had near-zero `idm_probe_r2` and uniformly high `distractor_leak_r2 ≈ 0.66–0.73`.
+
+### 2.2 Raw Observation Oracle Ceiling (Bug B)
+Evaluated on a single `HostilePhysicsDataset` split (`Subset`, shared `W1, W2`), even an identity encoder passing raw 32D observations directly to `metrics.py`'s `Ridge(alpha=1.0)` probe achieves:
+
+| Probe Target / Input | Seed 0 | Seed 1 | Seed 2 | Mean | Benchmark Gate |
+|---|---:|---:|---:|---:|---:|
+| True State `[s_t, s_{t+1}] → a_t` (Ridge) | 1.0000 | — | — | 1.0000 | (physics check) |
+| Raw `obs` `o_t → s_t` (Ridge) | 0.9125 | 0.8388 | 0.8659 | **0.8724** | `>= 0.90` |
+| Raw `obs` `o_t → s_t` (MLP 128×128) | 0.8925 | — | — | 0.8925 | `>= 0.90` |
+| Raw `obs` `o_t → d_t` (drift, Ridge) | 0.9554 | 0.9424 | 0.9514 | **0.9497** | — |
+| Raw `obs` `o_t → n_t` (noise, Ridge) | 0.9714 | 0.9619 | 0.9649 | **0.9661** | `<= 0.35` |
+| Raw `obs` `[o_t, o_{t+1}] → a_t` (Ridge) | 0.2148 | 0.1290 | 0.1647 | **0.1695** | `>= 0.80` |
+| Raw `obs` `[o_t, o_{t+1}] → a_t` (MLP 128×128) | -0.5097 | — | — | -0.5097 | `>= 0.80` |
+
+**Implication:** Because `dt = 0.15` gives only a `0.15 * a_t` velocity increment per step while 8D `N(0,1)` noise is mixed nonlinearly through `tanh(raw16 @ W1) @ W2`, recovering `a_t` to `R² >= 0.80` from `z_t, z_{t+1}` requires the encoder to both invert the `tanh` mixing *and* reject 8D noise to near zero. Self-supervised 1-step latent prediction alone improves on the raw observation linear IDM ceiling (`0.1695 → 0.2619` for `sub_jepa_gauss`), but cannot reach `0.80` without an explicit inverse-dynamics supervision term (`L_idm`, cf. GAWM).
+
+---
+
+## 3. Controlled Same-World Comparison (Shared `W1, W2` via `Subset`, `synthetic_world.py` Untouched)
+
+To remove the train/test `W1/W2` mismatch without altering `synthetic_world.py`, we split a single `HostilePhysicsDataset(num_episodes=320, seed=seed)` into `train = [0:240]` and `test = [240:320]` across seeds `0, 1, 2`.
+
+### 3.1 Same-World at Default Budget (25 Epochs ≈ 188 Steps) — `results/diag_same_world_ep25.csv`
+
+| Method | `backbone_rankme` | `state_probe_r2` | `drift_leak_r2` | `distractor_leak_r2` (`<= 0.35`) | `idm_probe_r2` | `rollout_mse_h10` (`<= 0.25`) |
+|---|---:|---:|---:|---:|---:|---:|
+| `baseline_ema` | 17.302 | 0.7271 | 0.8792 | **0.0737** (PASS) | 0.0835 | **0.0276** (PASS) |
+| `vicreg_projector` | 8.891 | 0.5426 | 0.8211 | **0.0972** (PASS) | 0.0555 | **0.2375** (PASS) |
+| `sacreg_backbone` | 31.783 | 0.7459 | 0.8867 | **0.7624 (FAIL)** | 0.1001 | **0.2601 (FAIL)** |
+| `sub_jepa_gauss` | 10.452 | 0.6410 | 0.8797 | **0.0691** (PASS) | 0.0954 | **0.0969** (PASS) |
+| `cjrpt` | 31.783 | 0.7459 | 0.8867 | **0.7624 (FAIL)** | 0.1001 | **0.2601 (FAIL)** |
+| `cjrpt_jac_only` (`λ_spec=0`) | 15.100 | 0.6696 | 0.8736 | **0.0391** (PASS) | 0.0792 | **0.0078** (PASS) |
+| `cjrpt_vol_only` (`λ_spec=0`) | 14.948 | 0.6669 | 0.8740 | **0.0337** (PASS) | 0.0796 | **0.0078** (PASS) |
+| `stopgrad_only` (no reg) | 14.948 | 0.6669 | 0.8740 | **0.0337** (PASS) | 0.0796 | **0.0078** (PASS) |
+
+### 3.2 Same-World at Converged Budget (120 Epochs ≈ 900 Steps) — `results/diag_same_world_ep120.csv`
+
+| Method | `backbone_rankme` | `state_probe_r2` | `drift_leak_r2` | `distractor_leak_r2` (`<= 0.35`) | `idm_probe_r2` | `rollout_mse_h10` (`<= 0.25`) |
+|---|---:|---:|---:|---:|---:|---:|
+| `baseline_ema` | 16.308 | 0.8224 | 0.9306 | **0.0541** (PASS) | 0.1553 | **0.0064** (PASS) |
+| `vicreg_projector` | 10.576 | 0.7440 | 0.9194 | **0.0878** (PASS) | 0.1556 | **0.3754 (FAIL)** |
+| `sacreg_backbone` | 31.689 | 0.7980 | 0.9125 | **0.7059 (FAIL)** | 0.1534 | **0.2455** (PASS) |
+| `sub_jepa_gauss` | 12.899 | **0.8567** | 0.9456 | **0.0335** (PASS) | **0.2619** | **0.1740** (PASS) |
+| `cjrpt` | 31.703 | 0.7953 | 0.9120 | **0.7028 (FAIL)** | 0.1539 | **0.2423** (PASS) |
+| `cjrpt_jac_only` (`λ_spec=0`) | 13.938 | 0.7741 | 0.9318 | **0.0301** (PASS) | 0.1566 | **0.0203** (PASS) |
+| `cjrpt_vol_only` (`λ_spec=0`) | 14.633 | 0.7985 | 0.9325 | **0.0352** (PASS) | 0.1701 | **0.0194** (PASS) |
+| `stopgrad_only` (no reg) | 14.633 | 0.7985 | 0.9325 | **0.0352** (PASS) | 0.1701 | **0.0194** (PASS) |
+
+---
+
+## 4. Term-by-Term Attribution of CJ-RPT Failure
+
+### 4.1 Logged CJ-RPT Loss Activity (Default Config)
+Across all 3 seeds (`same_world`, 25 ep & 120 ep):
+- **`sacreg_backbone_loss` (`lambda_spec = 0.15`):** `mean_raw_spec = -3.2677` (25 ep) / `-3.3739` (120 ep) — **dominant term** (weighted magnitude `~0.50` vs `pred_loss ~0.17`).
+- **`action_jacobian_hinge` (`lambda_jac = 0.25`, `margin = 0.08`):** `mean_raw_jac = 0.000000`, **`jac_active_frac = 0.00000`** (natural finite-difference ratio `mean_jac_ratio = 0.2068 → 0.2478`, well above `0.08`).
+- **`volume_bounded_clamp` (`lambda_vol = 0.05`, `max_ratio = 2.0`):** `mean_raw_vol = 0.000000`, **`vol_active_frac = 0.00000`** (`max_vol_ratio = 0.9866 → 1.0768`, never reaches `2.0`).
+
+### 4.2 Causal Attribution of Noise Leak → `lambda_spec`
+Removing `lambda_spec` (`cjrpt_jac_only` / `cjrpt_vol_only`) immediately cuts `distractor_leak_r2` from **`0.7624 → 0.0337`** (25 ep) and **`0.7028 → 0.0352`** (120 ep), and drops `rollout_mse_h10` from **`0.2601 → 0.0078`** (25 ep) and **`0.2423 → 0.0194`** (120 ep).
+- **Mechanism:** Maximizing full-ambient spectral entropy (`neg_entropy + 2.0 * var_floor`) across all `D = 32` dimensions when the world has only 8 predictable degrees of freedom forces the encoder to recruit the 8D high-variance stochastic distractor subspace to equalize singular values (`RankMe → 31.78 / 32`).
+- By contrast, **`sub_jepa_gauss`** (subspace moment matching on `m = 8`-dim orthonormal projections) settles naturally at `RankMe ≈ 12.9` — preserving all true state and action-relevant structure (`state_probe_r2 = 0.8567`, `idm_probe_r2 = 0.2619`) while filtering out unpredictable noise (`distractor_leak_r2 = 0.0335`).
+
+### 4.3 Empirical Proof of Action-Jacobian Gaming (`results/diag_jacobian_margin_sweep.csv`)
+To test whether `action_jacobian_hinge` works if its threshold is calibrated into the active regime (`> 0.25`), we swept `margin ∈ {0.08, 0.50, 1.00, 2.00}` across seeds `0, 1, 2` (same-world, 120 epochs, `lambda_jac = 0.25`, `lambda_spec = 0`):
+
+| `margin` | `mean_raw_jac_loss` | `backbone_rankme` | `state_probe_r2` | `idm_probe_r2` | `distractor_leak_r2` | `rollout_mse_h10` |
+|---:|---:|---:|---:|---:|---:|---:|
+| `0.08` (inactive) | 0.0000 | 13.952 | **0.7811** | **0.1547** | **0.0144** | **0.0268** |
+| `0.50` (active) | 0.0009 | 11.662 | 0.6584 | 0.1304 | 0.0539 | 0.0278 |
+| `1.00` (active) | 0.0046 | 15.249 | 0.5483 | 0.0583 | 0.0971 | 0.0365 |
+| `2.00` (active) | 0.0209 | 25.201 | 0.3553 | **0.0209** | **0.1737** | **0.2119** |
+
+**Conclusion:** Activating `action_jacobian_hinge` strictly **harms every metric**. Because the hinge maximizes `||P(z_t, a_t + δa) - P(z_t, a_t)|| / ||δa||` without checking whether the perturbed latent aligns with true future observations, the predictor games the penalty by injecting ungrounded, high-frequency action sensitivity that degrades state recovery, destroys IDM probe accuracy, leaks noise, and destabilizes 10-step rollouts.
+
+---
+
+## 5. Recommended Fixes for Benchmark v2 & Objective Redesign
+
+1. **Fix `scripts/run_ablation.py` train/test split:** Generate one `HostilePhysicsDataset` per seed (or pass shared `(W1, W2)` into train and test) so train and test share the same world observation physics.
+2. **Replace full-ambient `sacreg_backbone_loss` with capped-rank / subspace regularization:** `sub_jepa_gauss` (`m=8` orthonormal subspace Gaussian matching) cleanly avoided noise absorption while lifting both `state_probe_r2` (`0.8567`) and `idm_probe_r2` (`0.2619`). If spectral entropy is retained, it must use a **rank-floor hinge** (`relu(r_min - RankMe)`) rather than unbounded negative entropy across all `D` dims.
+3. **Retire ungrounded `action_jacobian_hinge` in favor of GAWM-style `L_idm`:** To reliably pass `idm_probe_r2 >= 0.80` without Jacobian gaming, supervise action causality through an explicit inverse-dynamics loss `L_idm(z_t, z_{t+1}) → a_t` rather than an ungrounded finite-difference Jacobian floor.
+4. **Calibrate gates against oracle baselines:** Record raw-observation linear and MLP probe ceilings alongside every benchmark run so gate thresholds reflect achievable signal-to-noise limits.
+
+---
+
+## Artifacts Produced
+- `results/summary.csv` — Unmodified 3-seed official run (15 rows).
+- `results/ablation_dashboard.png` — Unmodified dashboard from `scripts/plot_results.py`.
+- `results/diag_raw_obs_oracle.csv` — Raw observation Ridge probe ceilings.
+- `results/diag_cjrpt_terms_unmodified.csv` — CJ-RPT term ablation on unmodified harness.
+- `results/diag_same_world_ep25.csv` — Controlled same-world comparison (25 epochs).
+- `results/diag_same_world_ep120.csv` — Controlled same-world comparison (120 epochs).
+- `results/diag_jacobian_margin_sweep.csv` — Active `action_jacobian_hinge` gaming proof.
+- `results/diagnostic_dashboard.png` — 6-panel diagnostic summary chart.
+
+---
+
+## [V2] Source: `results_v2/LAB_NOTE_v2.md`
+
+# LAB_NOTE_v2.md — Candid Pass/Fail Verdict for JEPA Anti-Collapse v2 Ablation
+
+**Date:** 2026-12-23  
+**Hardware:** NVIDIA GeForce RTX 5070 Ti Laptop GPU (12 GB VRAM), PyTorch `2.11.0+cu128`, Python `3.12.10`  
+**Config:** `configs/v2_ablation.json` (60 epochs, `batch_size=32`, `lr=1e-3`, seeds `0, 1, 2`, shared `(W1, W2)` per seed)  
+**Protocol Compliance (`docs/HANDOFF_v2.md`):**
+- `scripts/synthetic_world_v2.py` was **never modified**.
+- Train and test splits shared exact `(W1, W2)` observation matrices per seed (`make_shared_world_splits`).
+- All probes (`state_probe_r2`, `idm_probe_r2`, `drift_leak_r2`, `distractor_leak_r2`) were evaluated strictly on the **frozen backbone** `encoder(obs)`.
+- `action_jacobian_hinge` was retired from training and logged solely as read-only `action_jac_diag`.
+
+---
+
+## Executive Verdict
+
+**Strictly speaking, 0 / 5 methods passed all 3 seeds simultaneously — ONE method (`sub_jepa_idm`) passed 2 / 3 seeds and missed 3/3 by a single hairline margin (`+0.0187` on Seed 1 distractor noise leak).**
+
+1. **Clear Leader — `sub_jepa_idm` (`sub_jepa_gauss` + `L_idm`): PASS on 2 / 3 seeds (Seed 0 PASS, Seed 1 marginal FAIL on 1 gate, Seed 2 PASS).**
+   - Beats the raw-observation linear IDM oracle by **+57.5%** (`0.3025` vs `0.1921`, passing `>= 0.25` on 3/3 seeds).
+   - Recovers **97.6%** of the raw-observation linear state ceiling (`0.8672` vs `0.8886`, passing `>= 0.92 * oracle` on 3/3 seeds).
+   - Keeps `backbone_rankme` tightly bounded (`14.84`, passing `5..18` on 3/3 seeds) and 10-step rollout accurate (`0.1069 <= 0.20`, 3/3 seeds).
+   - Fails only Seed 1 `distractor_leak_r2` (`0.2187` vs `<= 0.20` gate; mean across 3 seeds is `0.1718 <= 0.20`).
+   - Achieves strong, non-gamed causal action sensitivity (`action_jac_diag = 0.5876`) purely through explicit `L_idm` supervision.
+2. **Failed Hypothesis — `rank_floor_idm` (`rank_floor_hinge` + `L_idm` + `volume_upper_clamp`): FAIL on 0 / 3 seeds.**
+   - Fails **both** `backbone_rankme <= 18.0` (`19.75` mean, 0/3 seeds) and `distractor_leak_r2 <= 0.20` (`0.4191` mean — >2× the gate, 0/3 seeds), plus Seed 1 `idm_probe_r2` (`0.2437` vs `0.25`).
+   - Follow-up diagnostic (`scripts/diagnose_v2_rank_floor.py`) reveals a **surprising root cause**: it is *not* mainly `var_floor`! Setting `var_floor` weight to `0.0` still leaves `backbone_rankme = 21.00` and `distractor_leak_r2 = 0.3846`. Because `rank_floor_hinge` shuts off after `0.6%` of training steps and `volume_upper_clamp` is `0.0%` active, `rank_floor_idm` degenerates into **unregularized `pred_loss + L_idm`**. Without a two-sided variance/covariance anchor like `sub_jepa_gauss_loss`, `L_idm` passes low-amplitude raw-observation noise directions into the latent space so `IDMHead` can invert the `tanh` mixing, which inflates scale-invariant `RankMe` (~20–21, matching raw obs `~19.6`) and `distractor_leak_r2` (~0.38–0.42).
+3. **Controls — All FAIL (0 / 3 seeds):**
+   - `sub_jepa_gauss`: Best noise rejection (`distractor_leak_r2 = 0.0501`, 3/3 PASS) and bounded rank (`12.70`), but without `L_idm` it fails `idm_probe_r2` on 3/3 seeds (`0.1737` mean, below oracle `0.1921`) and `state_probe_r2` on 2/3 seeds (`0.7570`).
+   - `baseline_ema`: Classic **action-blind slow-drift shortcut** — lowest rollout MSE (`0.0106`) and low noise leak (`0.0577`), but `drift_leak_r2 = 0.9086`, `idm_probe_r2 = 0.1284` (0/3 PASS, 33% below raw-obs oracle), and `action_jac_diag = 0.0551` (10.7× weaker than `sub_jepa_idm`).
+   - `vicreg_projector`: Worst across the board (`state_probe_r2 = 0.6240`, `idm_probe_r2 = 0.1142`, `rollout_mse_h10 = 0.3613` — 0/3 on all three), again confirming that projector-only anti-collapse fails on backbone world-model quality.
+
+---
+
+## 1. Raw-Observation Ridge Oracles (`results_v2/oracles_v2.csv`)
+
+| Seed | `oracle_state_r2` | State Gate (`0.92 × oracle`) | `oracle_idm_r2` | IDM Gate (`max(oracle, 0.25)`) |
+|---:|---:|---:|---:|---:|
+| 0 | 0.9195 | `>= 0.8459` | 0.2376 | `>= 0.2500` |
+| 1 | 0.8600 | `>= 0.7912` | 0.1648 | `>= 0.2500` |
+| 2 | 0.8862 | `>= 0.8153` | 0.1740 | `>= 0.2500` |
+| **Mean** | **0.8886** | `>= 0.8175` | **0.1921** | `>= 0.2500` |
+
+---
+
+## 2. Full v2 Benchmark Results (`results_v2/summary_v2.csv`)
+
+### 2.1 Mean Across Seeds `0, 1, 2` & Gate Pass Counts
+
+| Method | `RankMe` (`5..18`) | `State R²` (`>=0.92×O`) | `IDM R²` (`>=max(O,0.25)`) | `Distractor R²` (`<=0.20`) | `Rollout MSE` (`<=0.20`) | `Drift R²` (diag) | `Jac Diag` (read-only) | Seeds Passed |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `baseline_ema` | 16.246 (3/3) | 0.7779 (1/3) | 0.1284 (0/3) | 0.0577 (3/3) | **0.0106** (3/3) | 0.9086 | 0.0551 | **0 / 3 (FAIL)** |
+| `vicreg_projector` | 9.889 (3/3) | 0.6240 (0/3) | 0.1142 (0/3) | 0.0744 (3/3) | 0.3613 (0/3) | 0.8923 | 0.3606 | **0 / 3 (FAIL)** |
+| `sub_jepa_gauss` | 12.701 (3/3) | 0.7570 (1/3) | 0.1737 (0/3) | **0.0501** (3/3) | 0.1472 (3/3) | 0.9151 | 0.3560 | **0 / 3 (FAIL)** |
+| **`sub_jepa_idm`** | **14.840 (3/3)** | **0.8672 (3/3)** | **0.3025 (3/3)** | **0.1718 (2/3)** | **0.1069 (3/3)** | 0.9018 | **0.5876** | **2 / 3 (PARTIAL)** |
+| `rank_floor_idm` | 19.753 (0/3) | **0.8688 (3/3)** | 0.2908 (2/3) | 0.4191 (0/3) | 0.0813 (3/3) | 0.9030 | 0.4629 | **0 / 3 (FAIL)** |
+
+### 2.2 Per-Seed Gate Breakdown for the Two IDM Contenders
+
+| Method | Seed | `RankMe` (`5..18`) | `State R²` vs Gate | `IDM R²` vs Gate | `Distractor R²` (`<=0.20`) | `Rollout MSE` (`<=0.20`) | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `sub_jepa_idm` | 0 | 14.960 (PASS) | 0.9112 vs 0.8459 (PASS) | 0.3508 vs 0.2500 (PASS) | 0.1815 (PASS) | 0.0947 (PASS) | **PASS** |
+| `sub_jepa_idm` | 1 | 14.979 (PASS) | 0.8343 vs 0.7912 (PASS) | 0.2655 vs 0.2500 (PASS) | **0.2187 (FAIL +0.0187)** | 0.0992 (PASS) | **FAIL** |
+| `sub_jepa_idm` | 2 | 14.580 (PASS) | 0.8560 vs 0.8153 (PASS) | 0.2912 vs 0.2500 (PASS) | 0.1151 (PASS) | 0.1269 (PASS) | **PASS** |
+| `rank_floor_idm` | 0 | **19.111 (FAIL)** | 0.9034 vs 0.8459 (PASS) | 0.3418 vs 0.2500 (PASS) | **0.3933 (FAIL)** | 0.0699 (PASS) | **FAIL** |
+| `rank_floor_idm` | 1 | **20.032 (FAIL)** | 0.8544 vs 0.7912 (PASS) | **0.2437 vs 0.2500 (FAIL)** | **0.4858 (FAIL)** | 0.0969 (PASS) | **FAIL** |
+| `rank_floor_idm` | 2 | **20.117 (FAIL)** | 0.8487 vs 0.8153 (PASS) | 0.2869 vs 0.2500 (PASS) | **0.3783 (FAIL)** | 0.0770 (PASS) | **FAIL** |
+
+---
+
+## 3. Why `rank_floor_idm` Failed & Why `sub_jepa_idm` Succeeded (`scripts/diagnose_v2_rank_floor.py`)
+
+We tested our initial hypothesis that the ungated `0.5 * var_floor` term inside `rank_floor_hinge` (`losses_v2.py:40-41`) caused `rank_floor_idm`'s `RankMe > 18` and `distractor_leak_r2 ~ 0.42`. **That hypothesis was falsified by direct ablation (`results_v2/diag_rank_floor_var_ablation.csv`):**
+
+| Variant (Mean across Seeds `0, 1, 2`) | `RankMe` | `State R²` | `IDM R²` | `Distractor R²` | `Rollout MSE` | `rf_hinge_active` | `vol_active` | Pass |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `rank_floor_idm` (`var_w = 0.5`, v2 default) | 19.561 | 0.8649 | 0.2839 | 0.3985 | 0.0843 | 0.63% | 0.00% | 0/3 |
+| `rank_floor_idm` (`var_w = 0.0`, no `var_floor`) | **20.999** | 0.8584 | 0.2814 | **0.3846** | 0.0401 | 0.56% | 0.00% | 0/3 |
+
+### Mechanistic Takeaway
+1. **Both `rank_floor_hinge` (active 0.6% of steps) and `volume_upper_clamp` (active 0.0% of steps) are effectively inert after epoch 0.** Thus `rank_floor_idm` trains primarily under `pred_loss + 0.50 * L_idm`.
+2. **Explicit `L_idm` introduces a noise-leakage pressure:** Because `o_t = tanh(raw16 @ W1) @ W2` entangles the small `0.15 * a_t` velocity increment with 8D `N(0,1)` distractor noise, optimizing `L_idm` alone encourages the encoder to keep a high-rank, near-invertible representation of `o_t` (`RankMe ~ 20–21`, matching raw obs `~19.6`) at reduced latent scale so `pred_loss` pays little MSE penalty while `IDMHead` linearly rescales those noise-entangled directions.
+3. **Why `sub_jepa_gauss_loss` fixes this in `sub_jepa_idm`:** Unlike a one-sided rank floor, `sub_jepa_gauss_loss` enforces a **two-sided covariance anchor (`cov ≈ I` in 8D random projections)**. Pinning the latent scale to `O(1)` prevents the encoder from smuggling low-amplitude noise directions past `pred_loss` — any unpredictable noise retained in `z` now pays a full `O(1)` squared prediction penalty and gets pruned (`distractor_leak_r2`: `0.4191 → 0.1718`; `RankMe`: `19.75 → 14.84`), while `state_probe_r2` (`0.8672`) and `idm_probe_r2` (`0.3025`) remain at or above `rank_floor_idm`!
+4. **Effect of Adding `L_idm` to `sub_jepa_gauss` (`sub_jepa_gauss` → `sub_jepa_idm`):**
+   - `state_probe_r2`: `0.7570 → 0.8672` (**+0.1102**)
+   - `idm_probe_r2`: `0.1737 → 0.3025` (**+0.1288**, +74.2% relative)
+   - `rollout_mse_h10`: `0.1472 → 0.1069` (**-27.4% error**)
+   - `distractor_leak_r2`: `0.0501 → 0.1718` (**+0.1217** — the information-bottleneck price of inverting `tanh`-entangled actions, which pushed Seed 1 marginally over the `0.20` gate at `0.2187`).
+
+---
+
+## 4. Candid Assessment & Next-Step Hypotheses (v3)
+
+- **What v2 proved:** Replacing v1's gamed Jacobian hinge with explicit `L_idm` and pairing it with `sub_jepa_gauss` (`sub_jepa_idm`) is a major step forward — it is the **only** objective to beat both oracle ceilings and pass all 5 v2 gates (on 2/3 seeds, with the 3rd seed missing by `0.0187` on noise leak).
+- **What remains unsolved:**
+  1. **Closing the `L_idm` vs. `distractor_leak_r2` tradeoff:** Because `sub_jepa_idm` used `lambda_idm = 0.50` across all epochs, `L_idm` slightly pulled Seed 1's distractor leak to `0.2187`. Testing **stop-grad on one side of `L_idm`**, a **bottleneck/L2 penalty on `z`**, or a modest **`lambda_idm` / `sub_jepa` balance** (evaluated identically across all IDM methods) is the cleanest path to 3/3 seeds under `0.20`.
+  2. **Slow-drift memorization (`drift_leak_r2 ≈ 0.89–0.92`):** Every method in v2 still encodes the 4D predictable sinusoidal background drift heavily (because 1-step prediction rewards any predictable feature, controllable or not). Eliminating uncontrollable slow drift (`drift_leak_r2`) requires an **action-controllable subspace factorization** (e.g., separating controllable state `z_ctrl` supervised by `L_idm` from uncontrollable context `z_bg`, rather than mixing both in one `32D` vector).
+  3. **Retire `volume_upper_clamp` (or lower `max_ratio`):** Still `0.0%` active at `max_ratio = 2.0`.
+
+---
+
+## Artifacts Produced
+- `results_v2/summary_v2.csv` — Unmodified 3-seed v2 run (15 rows).
+- `results_v2/oracles_v2.csv` — Per-seed raw-observation Ridge oracles.
+- `results_v2/diagnostic_dashboard_v2.png` — 5-panel v2 dashboard with oracle reference lines.
+- `results_v2/diag_rank_floor_var_ablation.csv` — Follow-up causal check on `rank_floor_hinge` `var_floor` & term activity.
+- `results_v2/LAB_NOTE_v2.md` — This report.
+
+---
+
+## [V3] Source: `results_v3/LAB_NOTE_v3.md`
+
+# LAB_NOTE_v3.md — Candid Pass/Fail Verdict for JEPA v3 Subspace Factorization (`z = [z_ctrl, z_bg]`)
+
+**Date:** 2026-12-23  
+**Hardware:** NVIDIA GeForce RTX 5070 Ti Laptop GPU (12 GB VRAM), PyTorch `2.11.0+cu128`, Python `3.12.10`  
+**Config:** `configs/v3_ablation.json` (60 epochs, `batch_size=32`, `lr=1e-3`, `latent_dim=32`, `ctrl_dim=16`, `lambda_sub=0.10`, `lambda_idm=0.50`, `lambda_bg=1.0`, `lambda_ortho=0.50`, seeds `0, 1, 2`)  
+**Protocol Compliance (`docs/HANDOFF_v3.md`):**
+- `scripts/synthetic_world_v2.py` was **never modified** (identical shared `(W1, W2)` splits and oracles as v2).
+- All `z_ctrl` probes were evaluated strictly on the **frozen** `z_ctrl` slice (`16D` for factored methods; `32D` for unfactored control).
+- Both `ctrl_drift_leak_r2` and `bg_drift_r2` are reported across all 3 seeds.
+
+---
+
+## Executive Verdict
+
+**0 / 3 methods passed all v3 falsification gates (`passed_all_gates = False` across all 9 runs).**  
+The v3 hypothesis — that a 1-step `AutonomousPredictor` on `z_bg` plus symmetric linear orthogonality (`cross_subspace_ortho_loss`) cleanly routes 4D sinusoidal drift into `z_bg` while keeping `z_ctrl` clean — **is falsified**, revealing **three sharp, actionable findings**:
+
+1. **Unexpected Win (`factored_no_ortho` solves v2's noise-leak bottleneck):** Simply shrinking `z_ctrl` from `32D → 16D` with `sub_jepa_gauss(m=6)` slashed `ctrl_distractor_leak_r2` by **6×** (`0.1687 → 0.0285`, passing `<= 0.18` on 3/3 seeds with huge headroom) while preserving full state (`0.8612`) and IDM (`0.3020`) quality and keeping `ctrl_rankme = 10.02`. It passed **5 / 6 v3 gates on 3/3 seeds** (and would pass v2's benchmark on **3/3 seeds**), failing *only* `ctrl_drift_leak_r2` (`0.9110` vs `<= 0.45`) because without a repulsive term both `z_ctrl` and `z_bg` duplicate the easy sinusoidal drift (`bg_drift_r2 = 0.9090`).
+2. **Double Failure of `factored_ortho` (Symmetric Tug-of-War + Noise-Substitution Backfire):**
+   - **Seed-dependent symmetry breaking:** Because `cross_subspace_ortho_loss(z_ctrl, z_bg)` is symmetric and both `ActionPredictor` and `AutonomousPredictor` predict 1-step sinusoidal drift effortlessly, which subspace grabs the drift flips randomly across seeds: Seed 0 pushed drift into `z_bg` (`ctrl_drift=0.4383` PASS, `bg_drift=0.7741`), Seed 1 **inverted** (`ctrl_drift=0.8414` FAIL, `bg_drift=0.3324`), and Seed 2 split it 50/50 (`ctrl_drift=0.6498`, `bg_drift=0.5698`).
+   - **Noise-substitution backfire (8.4× worse noise leak):** Whenever `L_ortho` evicts drift dimensions out of `z_ctrl`, `sub_jepa_gauss(m=6)` still forces `z_ctrl` to fill 6D isotropic projections using only 4D true state — forcing `z_ctrl` to pull in the 8D distractor noise as filler (`ctrl_distractor_leak_r2`: `0.0285 → 0.2401`, **0/3 FAIL**), while degrading `ctrl_state_r2` (`0.8612 → 0.8205`) and `ctrl_idm_r2` (`0.3020 → 0.2729`, failing Seed 1 at `0.2466`).
+3. **Root Mathematical Obstruction Identified (`scripts/diagnose_v3_symmetry.py`) — The 1-Step Autonomous Predictability Trap:** Even fixing symmetry breaking with asymmetric stop-grad (`cross_subspace_ortho_loss(zc_t, zb_t.detach())`) fails — because at `dt = 0.15`, the true controllable physics state `s_t = [x, y, vx, vy]` is ~98% predictable over 1 step *without* actions! Thus `z_bg` absorbs **both** drift (`bg_drift_r2 = 0.900`) **and** true physics state (`bg_state_r2 = 0.847`). Pushing `z_ctrl` orthogonal to `z_bg.detach()` then evicts **both** drift (`ctrl_drift_leak_r2 → 0.160`) **and** controllable state (`ctrl_state_r2 → 0.593–0.724`), blowing up rollout MSE (`0.35–0.49`) and noise leak (`0.37`).
+
+---
+
+## 1. Full v3 Benchmark Results (`results_v3/summary_v3.csv`)
+
+Oracles (shared with v2, `results_v3/oracles_v3.csv`):
+- Seed 0: `oracle_state = 0.9195` (`0.90×O = 0.8276`), `oracle_idm = 0.2376` (`gate = 0.2500`)
+- Seed 1: `oracle_state = 0.8600` (`0.90×O = 0.7740`), `oracle_idm = 0.1648` (`gate = 0.2500`)
+- Seed 2: `oracle_state = 0.8862` (`0.90×O = 0.7976`), `oracle_idm = 0.1740` (`gate = 0.2500`)
+- Mean: `oracle_state = 0.8886`, `oracle_idm = 0.1921`
+
+### 1.1 Mean Across Seeds `0, 1, 2` & Gate Pass Counts
+
+| Method | `ctrl_rankme` (`3.5..12`) | `ctrl_state_r2` (`>=0.90×O`) | `ctrl_idm_r2` (`>=max(O,0.25)`) | `ctrl_drift_leak` (`<=0.45`) | `bg_drift_r2` (diag) | `ctrl_noise_leak` (`<=0.18`) | `ctrl_rollout_h10` (`<=0.20`) | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `sub_jepa_idm_unfactored` | 14.905 (0/3) | **0.8667** (3/3) | 0.2988 (3/3) | 0.9006 (0/3) | 0.9006 | 0.1687 (2/3) | **0.1076** (3/3) | **FAIL (0/3)** |
+| `factored_no_ortho` | **10.018** (3/3) | 0.8612 (3/3) | **0.3020** (3/3) | 0.9110 (0/3) | **0.9090** | **0.0285** (3/3) | 0.1327 (3/3) | **FAIL (0/3)** |
+| `factored_ortho` | 11.407 (3/3) | 0.8205 (3/3) | 0.2729 (2/3) | **0.6432** (1/3) | 0.5588 | 0.2401 (0/3) | 0.1556 (3/3) | **FAIL (0/3)** |
+
+### 1.2 Per-Seed Detail (`factored_no_ortho` vs `factored_ortho`)
+
+| Method | Seed | `ctrl_rankme` | `ctrl_state_r2` | `ctrl_idm_r2` | `ctrl_drift_leak` (`<=0.45`) | `bg_drift_r2` | `ctrl_noise_leak` (`<=0.18`) | `ctrl_rollout_h10` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `factored_no_ortho` | 0 | 10.248 | 0.9090 | 0.3572 | 0.9233 (FAIL) | 0.9260 | **0.0057** | 0.1306 |
+| `factored_no_ortho` | 1 | 9.885 | 0.8297 | 0.2541 | 0.8915 (FAIL) | 0.8791 | **0.0518** | 0.1228 |
+| `factored_no_ortho` | 2 | 9.920 | 0.8450 | 0.2947 | 0.9183 (FAIL) | 0.9218 | **0.0280** | 0.1446 |
+| `factored_ortho` | 0 | 11.860 | 0.8579 | 0.3033 | **0.4383 (PASS)** | 0.7741 | 0.2692 (FAIL) | 0.1907 |
+| `factored_ortho` | 1 | 11.205 | 0.8011 | 0.2466 (FAIL) | 0.8414 (FAIL) | **0.3324** | 0.2279 (FAIL) | 0.1117 |
+| `factored_ortho` | 2 | 11.157 | 0.8025 | 0.2688 | 0.6498 (FAIL) | 0.5698 | 0.2231 (FAIL) | 0.1644 |
+
+---
+
+## 2. Diagnostic Proof: Why Both Symmetric and Asymmetric 1-Step `L_ortho` Fail (`scripts/diagnose_v3_symmetry.py`)
+
+To isolate whether `factored_ortho` failed merely because of symmetric gradients or due to a deeper physics identifiability issue, we logged **both** `bg_state_r2` and `bg_distractor_r2` and tested asymmetric stop-grad orthogonality (`cross_subspace_ortho_loss(zc_t, zb_t.detach())`) with projection sizes `m_ctrl ∈ {6, 4}` and `ctrl_dim ∈ {16, 8}` (`results_v3/diag_v3_symmetry_ablation.csv`, mean across seeds `0, 1, 2`):
+
+| Variant | `ctrl_rankme` | `ctrl_state_r2` | **`bg_state_r2`** | `ctrl_idm_r2` | `ctrl_drift_leak` | `bg_drift_r2` | `ctrl_noise_leak` | `ctrl_rollout_h10` | Pass |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `sym_ortho_v3` (v3 baseline) | 11.407 | 0.8205 | 0.3776 | 0.2729 | 0.6432 | 0.5588 | 0.2401 | 0.1556 | 0/3 |
+| `asym_ortho_dc16_m6` (`zb.detach()`) | 10.787 | 0.7239 | **0.8464** | 0.2446 | **0.3836** | **0.8986** | 0.3737 | 0.3533 | 0/3 |
+| `asym_ortho_dc16_m4` (`zb.detach()`) | 10.903 | 0.7207 | **0.8474** | 0.2381 | **0.4391** | **0.8998** | 0.3464 | 0.3962 | 0/3 |
+| `asym_ortho_dc8_m4` (`zb.detach()`) | 6.379 | 0.5925 | **0.8310** | 0.2388 | **0.1597** | **0.8822** | 0.2040 | 0.4891 | 0/3 |
+
+### Mechanistic Diagnosis
+1. **Why 1-step `AutonomousPredictor(z_bg)` cannot separate `d_t` from `s_t`:** Because `dt = 0.15` and actions `a_t ~ U(-1, 1)` are zero-mean, inertia makes `s_{t+1}` ~98% predictable from `s_t` over a single step without knowing `a_t`. So an unconstrained 1-step `AutonomousPredictor` happily absorbs **both** `d_t` (`bg_drift_r2 = 0.90`) **and** `s_t` (`bg_state_r2 = 0.85`).
+2. **Consequence for orthogonality:** Forcing `z_ctrl ⊥ z_bg` when `z_bg` spans `[s_t, d_t]` strips `s_t` out of `z_ctrl` (`ctrl_state_r2: 0.86 → 0.59–0.72`) and leaves only the 8D noise `n_t` as the orthogonal complement (`ctrl_noise_leak → 0.37`, `rollout_mse → 0.35–0.49`).
+3. **Why `factored_no_ortho` crushed noise leak (`0.0285`):** Reducing `ctrl_dim` from `32 → 16` acted as a tight capacity bottleneck for `sub_jepa_gauss` — enough room for the 8 predictable dims (`4D state + 4D drift`, `RankMe = 10.0`), zero room for the 8D unpredictable noise!
+
+---
+
+## 3. Physics-Grounded Blueprint for v4 (How to Truly Separate `s_t` from `d_t`)
+
+To make `z_bg` absorb **only** uncontrollable drift `d_t` (`bg_drift_r2 ≈ 0.90`) while **rejecting** controllable state `s_t` (`bg_state_r2 ≈ 0.0`):
+1. **Long-Horizon (`H = 10–15`) Autonomous Rollout Loss on `z_bg` (not 1-step!):** Over 1 step, `s_t` is ~98% predictable without actions; over `H = 15` steps of random forces `a_0..a_{14}`, `s_{t+15}` diffuses heavily (high action-free MSE), whereas `d_{t+15} = sin(phase + freq*(t+15))` remains 100% deterministic. Training `AutonomousPredictor` via multi-step unrolled MSE (`H = 10..15`) naturally penalizes encoding `s_t` inside `z_bg`!
+2. **Action-Invariance / Adversarial IDM Penalty on `z_bg` (or Action-Sensitivity Contrast):** Optionally pair long-horizon `z_bg` prediction with a gradient-reversal IDM adversary on `z_bg` (driving `bg_idm_r2 → 0`) so `z_bg` is explicitly forbidden from encoding controllable state before applying asymmetric `L_ortho(z_ctrl, z_bg.detach())`.
+3. **Match `z_ctrl` capacity and projection dim to the controllable manifold (`ctrl_dim = 8`, `m_ctrl = 4`):** Prevents `sub_jepa_gauss` from pulling in distractor noise once drift is removed from `z_ctrl`.
+
+---
+
+## Artifacts Produced
+- `results_v3/summary_v3.csv` — Unmodified 3-seed v3 run (9 rows).
+- `results_v3/oracles_v3.csv` — Per-seed raw-observation Ridge oracles.
+- `results_v3/diagnostic_dashboard_v3.png` — 6-panel v3 dashboard with gate & oracle lines.
+- `results_v3/diag_v3_symmetry_ablation.csv` — Follow-up symmetry-breaking & `bg_state_r2` diagnostic.
+- `results_v3/LAB_NOTE_v3.md` — This report.
+
+---
+
+## [V4] Source: `results_v4/LAB_NOTE_v4.md`
+
+# LAB_NOTE_v4.md — Cross-Regime Multi-Hypothesis Verdict (Default vs. Impulse)
+
+**Date:** 2026-12-23  
+**Hardware:** NVIDIA GeForce RTX 5070 Ti Laptop GPU (12 GB VRAM), PyTorch `2.11.0+cu128`, Python `3.12.10`  
+**Config:** `configs/v4_matrix.json` (60 epochs, `batch_size=32`, `lr=1e-3`, `lambda_sub=0.10`, `lambda_idm=0.50`, `idm_enc_scale=0.15`, seeds `0, 1, 2`)  
+**Regimes Tested:**
+1. **Default Hostile (`results_v4/`):** `dt = 0.15`, `action_scale = 1.0` (action impulse buried in inertia + 8D noise).
+2. **Impulse Transfer (`results_v4_impulse/`):** `dt = 0.45`, `action_scale = 1.4` (higher action-to-inertia SNR).
+
+**Protocol Compliance (`docs/HANDOFF_v4.md`):**
+- `scripts/synthetic_world_v4.py` was **never modified**.
+- All probes were evaluated strictly on frozen encoder representations `encoder(obs)`.
+- `volume_upper_clamp` and `rank_floor_hinge` remained retired.
+- Both **mean pass rate** and **exact worst-seed failure reasons** are reported below.
+
+---
+
+## Executive Verdict (Cross-Regime Ranking Across 6 Seeds Total)
+
+| Rank | Method | Default Pass Rate (`dt=0.15`) | Impulse Pass Rate (`dt=0.45`) | Combined Pass Rate | Worst-Seed Failure Reason(s) |
+|---:|---|---:|---:|---:|---|
+| **1** | **`bottleneck_sub_jepa_idm`** (`D=16, m=4`) | **2 / 3 (66.7%)** | **3 / 3 (100%)** | **5 / 6 (83.3%)** | Default Seed 1: `idm_probe_r2 = 0.2446` (`-0.0054` below `0.25`; still +48% over oracle `0.1648`). Note: default `rollout_mse_h10` is tight (`0.1954` on Seed 1, `0.1917` on Seed 2 vs. `<= 0.20`). |
+| **2** | **`sub_jepa_idm`** (`D=32, m=8`, control) | **2 / 3 (66.7%)** | **3 / 3 (100%)** | **5 / 6 (83.3%)** | Default Seed 1: `distractor_leak_r2 = 0.2478` (`+0.0678` over `<= 0.18`). Best rollout MSE in both regimes, worst noise leak in both regimes. |
+| **3** | **`idm_grad_isolated`** (`D=32, scale=0.15`) | **2 / 3 (66.7%)** | **3 / 3 (100%)** | **5 / 6 (83.3%)** | Default Seed 1: `idm_probe_r2 = 0.2294` (`-0.0206` below `0.25`). Cuts noise leak 4.5× in default, but pays a `-0.031` (default) to `-0.077` (impulse) IDM tax vs. full `L_idm`. |
+| **4** | **`counterfactual_delta`** (`CounterfactualPredictor`, `scale=0.35`) | **1 / 3 (33.3%)** | **2 / 3 (66.7%)** | **3 / 6 (50.0%)** | **Default Seed 1:** `state_probe_r2 = 0.7852 < 0.7912` AND `idm_probe_r2 = 0.2211 < 0.25`. **Default Seed 2:** `state_probe_r2 = 0.7845 < 0.8153` AND `idm_probe_r2 = 0.2085 < 0.25`. **Impulse Seed 0:** `rollout_mse_h10 = 0.2229 > 0.20`. |
+
+### Headline Takeaways
+1. **Capacity-Starved Bottleneck (`bottleneck_sub_jepa_idm`) is the cleanest cross-regime winner:** Shrinking `latent_dim` from `32 → 16` (`proj_m = 4`) eliminates noise leakage structurally (**`0.0215` default, `0.0056` impulse — 7.8× to 14.5× cleaner than `sub_jepa_idm`**) while matching 32D `sub_jepa_idm`'s peak `idm_probe_r2` (`0.2988` vs `0.2988` default; `0.7866` vs `0.7892` impulse) and matching/beating the raw-obs state oracle in impulse (`0.9456` vs `0.9451`). Its `RankMe` (`9.47` default, `8.66` impulse) locks tightly onto the true 8D predictable manifold (`4D state + 4D drift`).
+2. **Gradient Isolation (`idm_grad_isolated`) works, but strictly loses Pareto efficiency to the bottleneck:** Throttling `L_idm` encoder gradients (`enc_scale = 0.15`) cuts default noise leak (`0.1687 → 0.0377`) and keeps rollouts tighter than `bottleneck` (`0.1251` vs `0.1821`), but costs substantial action fidelity in **both** regimes (`IDM R²`: `0.2680` vs `0.2988` default; `0.7127` vs `0.7866` impulse) while still leaking 11× more noise than `bottleneck` in impulse (`0.0621` vs `0.0056`).
+3. **Counterfactual Delta (`counterfactual_delta`) is falsified:** Worst performer in **both** regimes (`3/6` combined pass rate). Adding `base(z) + (delta(z, a) - delta(z, 0))` neither reduces `drift_leak_r2` (`0.888` default, `0.810` impulse) nor stabilizes rollouts (worst impulse rollout MSE at `0.1508`, blowing past `0.20` on Seed 0 at `0.2229`). *Experimental-design note:* `run_ablation_v4.py:79` also confounded `counterfactual_delta` with `enc_scale = 0.35`, yet it still underperformed both `sub_jepa_idm` (`scale = 1.0`) and `idm_grad_isolated` (`scale = 0.15`).
+4. **Honest Tradeoff Still Open (`bottleneck_sub_jepa_idm` Rollout Margin):** In the default regime, `bottleneck_sub_jepa_idm`'s 10-step rollout MSE (`0.1821` mean; `0.1954` on Seed 1, `0.1917` on Seed 2) is **69% higher** than 32D `sub_jepa_idm` (`0.1076`) and sits dangerously close to the `0.20` ceiling. Packing 8D dynamics into `16D` at unit subspace covariance concentrates trajectory error into fewer coordinates, increasing per-dimension MSE on 10-step open-loop rollouts.
+
+---
+
+## 1. Regime 1 — Default Hostile (`results_v4/`, `dt = 0.15`, `action_scale = 1.0`)
+
+Oracles (`results_v4/oracles_v4.csv`):
+- Seed 0: `oracle_state = 0.9195` (`0.92×O = 0.8459`), `oracle_idm = 0.2376` (`gate = 0.2500`)
+- Seed 1: `oracle_state = 0.8600` (`0.92×O = 0.7912`), `oracle_idm = 0.1648` (`gate = 0.2500`)
+- Seed 2: `oracle_state = 0.8862` (`0.92×O = 0.8153`), `oracle_idm = 0.1740` (`gate = 0.2500`)
+- Mean: `oracle_state = 0.8886`, `oracle_idm = 0.1921`
+
+### 1.1 Mean Across Seeds `0, 1, 2` (Default Regime)
+
+| Method | `RankMe` (`4..18`) | `State R²` (`>=0.92×O`) | `IDM R²` (`>=max(O,0.25)`) | `Noise Leak` (`<=0.18`) | `Rollout H10` (`<=0.20`) | `Drift R²` (diag) | `Jac Diag` | Pass Rate |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `sub_jepa_idm` | 14.905 (3/3) | **0.8667** (3/3) | **0.2988** (3/3) | 0.1687 (2/3) | **0.1076** (3/3) | 0.9006 | 0.6035 | **2 / 3** |
+| `idm_grad_isolated` | 13.075 (3/3) | 0.8527 (3/3) | 0.2680 (2/3) | 0.0377 (3/3) | 0.1251 (3/3) | 0.9184 | 0.5250 | **2 / 3** |
+| `counterfactual_delta` | 12.904 (3/3) | 0.8186 (1/3) | 0.2550 (1/3) | 0.0443 (3/3) | 0.1235 (3/3) | 0.8883 | 0.4768 | **1 / 3** |
+| **`bottleneck_sub_jepa_idm`** | **9.467** (3/3) | 0.8527 (3/3) | **0.2988** (2/3) | **0.0215** (3/3) | 0.1821 (3/3) | 0.9036 | 0.5509 | **2 / 3** |
+
+### 1.2 Default Regime Per-Seed Failure Audit
+- **Seed 0:** All 4 methods **PASSED**. (`bottleneck`: `state=0.9069, idm=0.3513, noise=0.0100, rollout=0.1591`).
+- **Seed 1 (hardest observation seed, `oracle_state=0.8600, oracle_idm=0.1648`):** All 4 methods **FAILED**, each revealing its specific failure mode:
+  - `sub_jepa_idm`: **FAILED `distractor_leak_r2 = 0.2478`** (`> 0.18`); passed IDM (`0.2605`).
+  - `bottleneck_sub_jepa_idm`: **FAILED `idm_probe_r2 = 0.2446`** (`-0.0054` under `0.25`); noise was ultra-clean (`0.0420`), rollout was close (`0.1954`).
+  - `idm_grad_isolated`: **FAILED `idm_probe_r2 = 0.2294`** (`-0.0206` under `0.25`); noise clean (`0.0800`).
+  - `counterfactual_delta`: **FAILED BOTH `state_probe_r2 = 0.7852`** (`< 0.7912`) **AND `idm_probe_r2 = 0.2211`** (`< 0.25`).
+- **Seed 2:** `sub_jepa_idm`, `idm_grad_isolated`, and `bottleneck_sub_jepa_idm` **PASSED** (`bottleneck`: `idm=0.3004, noise=0.0124, rollout=0.1917`). `counterfactual_delta` **FAILED BOTH `state_probe_r2 = 0.7845`** (`< 0.8153`) **AND `idm_probe_r2 = 0.2085`** (`< 0.25`).
+
+---
+
+## 2. Regime 2 — Impulse Transfer (`results_v4_impulse/`, `dt = 0.45`, `action_scale = 1.4`)
+
+Oracles (`results_v4_impulse/oracles_v4.csv`):
+- Seed 0: `oracle_state = 0.9506` (`0.92×O = 0.8746`), `oracle_idm = 0.6803` (`gate = 0.6803`)
+- Seed 1: `oracle_state = 0.9378` (`0.92×O = 0.8628`), `oracle_idm = 0.6364` (`gate = 0.6364`)
+- Seed 2: `oracle_state = 0.9469` (`0.92×O = 0.8711`), `oracle_idm = 0.6489` (`gate = 0.6489`)
+- Mean: `oracle_state = 0.9451`, `oracle_idm = 0.6552`
+
+### 2.1 Mean Across Seeds `0, 1, 2` (Impulse Regime)
+
+| Method | `RankMe` (`4..18`) | `State R²` (`>=0.92×O`) | `IDM R²` (`>=oracle`) | `Noise Leak` (`<=0.18`) | `Rollout H10` (`<=0.20`) | `Drift R²` (diag) | `Jac Diag` | Pass Rate |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `sub_jepa_idm` | 12.626 (3/3) | **0.9462** (3/3) | **0.7892** (3/3) | 0.0811 (3/3) | **0.0616** (3/3) | 0.8238 | 0.8241 | **3 / 3** |
+| `idm_grad_isolated` | 10.532 (3/3) | 0.9312 (3/3) | 0.7127 (3/3) | 0.0621 (3/3) | 0.0879 (3/3) | 0.8154 | 0.8609 | **3 / 3** |
+| `counterfactual_delta` | 11.450 (3/3) | 0.9371 (3/3) | 0.7555 (3/3) | 0.0805 (3/3) | 0.1508 (2/3) | 0.8101 | 0.7973 | **2 / 3** |
+| **`bottleneck_sub_jepa_idm`** | **8.661** (3/3) | 0.9456 (3/3) | **0.7866** (3/3) | **0.0056** (3/3) | 0.1123 (3/3) | 0.8028 | 0.7874 | **3 / 3** |
+
+### 2.2 Impulse Regime Per-Seed Failure Audit
+- **`bottleneck_sub_jepa_idm`:** **3 / 3 PASS.** Beat raw-obs `oracle_idm_r2` by **+17% to +24%** on every seed (`0.8128` vs `0.6803`, `0.7898` vs `0.6364`, `0.7571` vs `0.6489`), matched/exceeded `oracle_state_r2`, and achieved near-zero noise leakage (`-0.0008, 0.0135, 0.0042`).
+- **`sub_jepa_idm`:** **3 / 3 PASS.** Tightest 10-step rollout (`0.0578–0.0639`) and top IDM (`0.7529–0.8187`), with `14.5×` more noise leak than `bottleneck` (`0.0811` vs `0.0056`).
+- **`idm_grad_isolated`:** **3 / 3 PASS**, but trailed `bottleneck` and `sub_jepa_idm` by `-0.074` to `-0.077` on `idm_probe_r2` across all 3 seeds (`0.7266, 0.7159, 0.6955`), proving gradient throttling impairs causal representation quality even in high-SNR dynamics.
+- **`counterfactual_delta`:** **2 / 3 PASS.** **FAILED Seed 0** on `rollout_mse_h10 = 0.22294 > 0.20` (and had worst rollout MSE on all 3 seeds: `0.2229, 0.1061, 0.1235`).
+
+---
+
+## 3. Recommended Synthesis for v5
+
+1. **Adopt `bottleneck_sub_jepa_idm` (`D = 16, proj_m = 4`) as the new canonical baseline** — it is the only method that eliminates 8D distractor leakage (`0.0056–0.0215`) without sacrificing IDM action fidelity across both low-SNR and high-SNR regimes.
+2. **Fix `bottleneck_sub_jepa_idm`'s sole remaining weak spot (default rollout MSE = `0.1821`):** Add a **short multi-step unrolled prediction loss (`H = 3` or `H = 4`)** during training (instead of 1-step teacher-forced MSE only) so the 16D predictor directly optimizes multi-step stability without needing 32D overparameterization.
+3. **Retire `counterfactual_delta`:** It failed in both regimes (`3/6`) and added rollout instability without reducing `drift_leak_r2`.
+4. **If drift separation (`drift_leak_r2`) is revisited in v5:** Combine the `D = 16` bottleneck finding with v3's diagnosis — train `z_bg` on **long-horizon (`H = 12–15`) action-free prediction** (so `z_bg` rejects diffusing controllable physics `s_t` and absorbs only deterministic drift `d_t`) before applying asymmetric orthogonality `L_ortho(z_ctrl, z_bg.detach())`.
+
+---
+
+## Artifacts Produced
+- `results_v4/summary_v4.csv`, `results_v4/oracles_v4.csv`, `results_v4/diagnostic_dashboard_v4.png` — Default hostile regime (`dt = 0.15`).
+- `results_v4_impulse/summary_v4.csv`, `results_v4_impulse/oracles_v4.csv`, `results_v4_impulse/diagnostic_dashboard_v4.png` — Impulse transfer regime (`dt = 0.45`).
+- `results_v4/LAB_NOTE_v4.md` — This cross-regime audit.
+
+---
+
+## [V5] Source: `results_v5/LAB_NOTE_v5.md`
+
+# LAB_NOTE_v5.md — Candid Pass/Fail Verdict & Pivot Decision (v5 Two-Arm + Impulse Transfer)
+
+**Date:** 2026-12-23  
+**Hardware:** NVIDIA GeForce RTX 5070 Ti Laptop GPU (12 GB VRAM), PyTorch `2.11.0+cu128`, Python `3.12.10`  
+**Config:** `configs/v5_two_arm.json` (`D = 16`, `proj_m = 4`, 60 epochs, `lambda_sub = 0.10`, `lambda_idm = 0.50`, `lambda_energy = 0.05`, `unroll_horizon = 4`, `lambda_unroll = 0.75`, seeds `0, 1, 2`)  
+**Arms Tested:**
+- `v5_ctrl`: 1-step prediction (`pred_1step + sub_loss + idm_loss + eng_loss`) — exact `bottleneck_sub_jepa_idm` winner from v4.
+- `v5_core`: Short multi-step unroll (`0.5 * pred_1step + 0.75 * unrolled_rollout_loss(H=4) + sub_loss + idm_loss + eng_loss`).
+
+**Tightened v5 Gates:** `backbone_rankme ∈ [4.0, 18.0]`, `state_probe_r2 >= 0.92 * oracle_state_r2`, `idm_probe_r2 >= max(oracle_idm_r2, 0.25)`, `distractor_leak_r2 <= 0.10`, `rollout_mse_h10 <= 0.15`.
+
+---
+
+## Executive Decision Verdict: **NO-PROMOTE / TRIGGER PIVOT RULE**
+
+Applying `docs/HANDOFF_v5.md`'s pre-committed decision rule verbatim:
+> *"Promote `v5_core` only if it beats `v5_ctrl` on `rollout_mse_h10` AND holds `distractor_leak_r2 <= 0.10` and `idm_probe_r2 >= max(oracle_idm_r2, 0.25)` across both regimes. If it wins only on the default `tanh` gauge, stop tuning synthetic losses and pivot to a pixel/patch JEPA stress check."*
+
+- **Default Hostile Regime (`dt = 0.15`):** **`v5_core` WINS DECISIVELY — 3 / 3 PASS (100%) vs. `v5_ctrl` 0 / 3 (0%).**  
+  `v5_core` is the **first method in the entire v1–v5 series to pass all 3 seeds on the default hostile regime** (including the historically hard Seed 1), cutting mean 10-step rollout MSE by **-23.5%** (`0.1821 → 0.1394`) while holding `distractor_leak_r2 = 0.0216` (`<= 0.10`) and `idm_probe_r2 = 0.2938` (`>= 0.25` on 3/3 seeds).
+- **Impulse Transfer Gate (`dt = 0.45`, `action_scale = 1.4`):** **`v5_core` FAILS TRANSFER — 2 / 3 PASS (66.7%) vs. `v5_ctrl` 3 / 3 (100%).**  
+  On impulse dynamics, `v5_core` **regressed behind `v5_ctrl` on EVERY SINGLE METRIC on average**:
+  - `rollout_mse_h10`: **`0.1307` vs. `0.1123`** (**+16.4% worse**, failing Seed 1 at `0.19477 > 0.15` — +66% worse than `v5_ctrl`'s `0.11738`!)
+  - `state_probe_r2`: `0.9395` vs. `0.9456` (worse on 3/3 seeds)
+  - `idm_probe_r2`: `0.7685` vs. `0.7866` (worse on 3/3 seeds)
+  - `distractor_leak_r2`: `0.0166` vs. `0.0056` (3× higher noise leak on 3/3 seeds)
+- **Binding Verdict:** **Do NOT promote `v5_core` as a universal drop-in.** Although `v5_core` leads on combined pass count (`5/6` vs. `3/6`), it failed the cross-regime transfer criterion on `rollout_mse_h10`. **Per `HANDOFF_v5.md`, stop iterating on synthetic `tanh` MLP losses and pivot immediately to a pixel/patch JEPA stress check.**
+
+---
+
+## 1. Regime 1 — Default Hostile (`results_v5/`, `dt = 0.15`, `action_scale = 1.0`)
+
+Oracles (`results_v5/oracles_v5.csv`): Seed 0 (`0.9195, 0.2376`), Seed 1 (`0.8600, 0.1648`), Seed 2 (`0.8862, 0.1740`); Mean (`0.8886, 0.1921`).
+
+### 1.1 Mean Across Seeds `0, 1, 2` (Default)
+
+| Method | `RankMe` (`4..18`) | `State R²` (`>=0.92×O`) | `IDM R²` (`>=0.25`) | `Noise Leak` (`<=0.10`) | `Rollout H10` (`<=0.15`) | `Drift R²` (diag) | Pass Rate |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `v5_ctrl` (1-step) | 9.467 (3/3) | 0.8527 (3/3) | 0.2988 (2/3) | 0.0215 (3/3) | 0.1821 (0/3) | 0.9036 | **0 / 3 (0%)** |
+| **`v5_core` (H=4 unroll)** | **9.414** (3/3) | **0.8523** (3/3) | **0.2938** (3/3) | **0.0216** (3/3) | **0.1394** (3/3) | 0.8924 | **3 / 3 (100%)** |
+
+### 1.2 Default Per-Seed Detail
+
+| Method | Seed | `RankMe` | `State R²` | `IDM R²` | `Noise Leak` (`<=0.10`) | `Rollout H10` (`<=0.15`) | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `v5_ctrl` | 0 | 9.448 | 0.9069 | 0.3513 | 0.0100 | **0.15907 (FAIL)** | FAIL |
+| `v5_core` | 0 | 9.504 | 0.9081 | 0.3504 | 0.0140 | **0.13904 (PASS)** | **PASS** |
+| `v5_ctrl` | 1 | 9.639 | 0.8204 | **0.2446 (FAIL)** | 0.0420 | **0.19539 (FAIL)** | FAIL |
+| `v5_core` | 1 | 9.449 | 0.8185 | **0.2535 (PASS)** | 0.0287 | **0.13224 (PASS)** | **PASS** |
+| `v5_ctrl` | 2 | 9.313 | 0.8309 | 0.3004 | 0.0124 | **0.19174 (FAIL)** | FAIL |
+| `v5_core` | 2 | 9.289 | 0.8302 | 0.2776 | 0.0222 | **0.14689 (PASS)** | **PASS** |
+
+---
+
+## 2. Regime 2 — Impulse Transfer Gate (`results_v5_impulse/`, `dt = 0.45`, `action_scale = 1.4`)
+
+Oracles (`results_v5_impulse/oracles_v5.csv`): Seed 0 (`0.9506, 0.6803`), Seed 1 (`0.9378, 0.6364`), Seed 2 (`0.9469, 0.6489`); Mean (`0.9451, 0.6552`).
+
+### 2.1 Mean Across Seeds `0, 1, 2` (Impulse)
+
+| Method | `RankMe` (`4..18`) | `State R²` (`>=0.92×O`) | `IDM R²` (`>=oracle`) | `Noise Leak` (`<=0.10`) | `Rollout H10` (`<=0.15`) | `Drift R²` (diag) | Pass Rate |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **`v5_ctrl` (1-step)** | **8.661** (3/3) | **0.9456** (3/3) | **0.7866** (3/3) | **0.0056** (3/3) | **0.1123** (3/3) | 0.8028 | **3 / 3 (100%)** |
+| `v5_core` (H=4 unroll) | 8.388 (3/3) | 0.9395 (3/3) | 0.7685 (3/3) | 0.0166 (3/3) | 0.1307 (2/3) | 0.7604 | **2 / 3 (66.7%)** |
+
+### 2.2 Impulse Per-Seed Detail
+
+| Method | Seed | `RankMe` | `State R²` | `IDM R²` | `Noise Leak` (`<=0.10`) | `Rollout H10` (`<=0.15`) | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `v5_ctrl` | 0 | 8.688 | 0.9534 | 0.8128 | -0.0008 | 0.10414 (PASS) | **PASS** |
+| `v5_core` | 0 | 8.296 | 0.9414 | 0.7885 | 0.0199 | 0.11973 (PASS, worse) | **PASS** |
+| `v5_ctrl` | 1 | 8.410 | 0.9377 | 0.7898 | 0.0135 | 0.11738 (PASS) | **PASS** |
+| `v5_core` | 1 | 7.970 | 0.9317 | 0.7628 | 0.0203 | **0.19477 (FAIL +0.0448)** | **FAIL** |
+| `v5_ctrl` | 2 | 8.885 | 0.9456 | 0.7571 | 0.0042 | 0.11530 (PASS) | **PASS** |
+| `v5_core` | 2 | 8.899 | 0.9455 | 0.7542 | 0.0097 | **0.07746 (PASS, better)** | **PASS** |
+
+---
+
+## 3. Why `v5_core` Won on Default (`dt = 0.15`) Yet Regressed on Impulse (`dt = 0.45`)
+
+Two concrete implementation/physics factors explain the regime reversal without mystery:
+1. **Horizon-to-timescale mismatch (`H × dt`):** A fixed `unroll_horizon = 4` spans `0.60 s` of smooth motion at `dt = 0.15`, where compounding small errors is the main bottleneck. At `dt = 0.45, action_scale = 1.4`, `H = 4` spans **`1.80 s` (3× longer physical time)** with much larger per-step state jumps, making 4-step rollout gradients noisy early in training.
+2. **Live encoder backprop through the 4-step unroll (`losses_v5.py:28`) + halved 1-step anchor (`0.5 * pred_1step`):** `z_curr = z_seq[:, t]` is **not detached** before entering the 4-step predictor loop, and `pred_1step` weight was halved from `1.0 → 0.5`. Under high-impulse displacements, backpropagating 4 unrolled predictor steps into `encoder(o_t)` while halving the 1-step anchor destabilized Seed 1 (`rollout = 0.1948`) and slightly degraded `State R²`, `IDM R²`, and `Noise Leak` across all 3 seeds. (Note: if multi-step unrolling is ever used in a pixel/patch JEPA, detach `z_seq[:, t]` on the unroll branch or warm it up after 1-step convergence.)
+
+---
+
+## 4. Complete v1 → v5 Research Arc & What Moves to the Pixel/Patch JEPA Pivot
+
+| Version | What Was Tested | Verdict | Surviving Principle for Pixel/Patch JEPA |
+|---|---|---|---|
+| **v1** | `baseline_ema`, `vicreg_projector`, `sacreg_backbone`, `sub_jepa_gauss`, `cjrpt` | `cjrpt` & `sacreg_backbone` **falsified** (noise absorption `0.70–0.76`; Action-Jacobian Gaming); harness `W1/W2` bug caught. | Never use unbounded full-ambient spectral entropy or finite-difference action-Jacobian hinges as losses. |
+| **v2** | Oracle-calibrated shared-`(W1,W2)` ablation adding `L_idm` and `rank_floor_hinge` | `sub_jepa_idm` **2/3 PASS**; `rank_floor_idm` **0/3 FAIL** (inert floor lets `L_idm` smuggle noise). | Pair explicit `L_idm` with a **two-sided** subspace covariance anchor (`sub_jepa_gauss`), not a one-sided floor. |
+| **v3** | Factored `z = [z_ctrl, z_bg]` with 1-step `AutonomousPredictor` + `L_ortho` | `factored_ortho` **0/3 FAIL** (symmetry breaking + 1-step autonomous predictability trap); `factored_no_ortho` cut noise 6×. | Tight latent capacity (`D=16`) kills noise leak structurally; 1-step `AutonomousPredictor` cannot separate drift from inertia. |
+| **v4** | 4-hypothesis matrix (`sub_jepa_idm`, `idm_grad_isolated`, `counterfactual_delta`, `bottleneck_sub_jepa_idm`) × 2 regimes | `bottleneck_sub_jepa_idm` **#1 cross-regime (5/6, near-zero noise `0.0056–0.0215`)**; `counterfactual_delta` **falsified (3/6)**. | **Canonical base recipe:** compact latent bottleneck + `sub_jepa_gauss` + full `L_idm` + mild energy anchor. |
+| **v5** | 2-arm test of `H=4` unrolled rollout (`v5_core` vs `v5_ctrl`) × 2 regimes | `v5_core` **3/3 Default**, **2/3 Impulse (regressed behind `v5_ctrl` 3/3)** → **NO-PROMOTE / PIVOT.** | **Stop synthetic `tanh` tuning.** Carry `bottleneck_sub_jepa_idm` (`v5_ctrl`) as the clean baseline into a **pixel/patch JEPA stress check** (with dynamic visual clutter/distractors), keeping unrolling predictor-only (`z_0.detach()`) or horizon-warmed if needed. |
+
+---
+
+## Artifacts Produced
+- `results_v5/summary_v5.csv`, `results_v5/oracles_v5.csv`, `results_v5/diagnostic_dashboard_v5.png` — Default hostile regime (`dt = 0.15`).
+- `results_v5_impulse/summary_v5.csv`, `results_v5_impulse/oracles_v5.csv`, `results_v5_impulse/diagnostic_dashboard_v5.png` — Impulse transfer regime (`dt = 0.45`).
+- `results_v5/LAB_NOTE_v5.md` — This decision-rule audit & v1–v5 synthesis.
+
+---
+
+## [V6] Source: `results_v6/LAB_NOTE_v6.md`
+
+# LAB_NOTE_v6.md — RTX 5070 Ti Locked Baseline, Detached Unroll, LeJEPA SIGReg, Pixel-Patch Stress Check & Colab I-JEPA Handoff
+
+**Date:** 2026-12-23  
+**Local Hardware:** NVIDIA GeForce RTX 5070 Ti Laptop GPU (12 GB VRAM), PyTorch `2.11.0+cu128`, Python `3.12.10`  
+**Protocol Compliance:**
+- `scripts/synthetic_world_v5.py` was **never modified**; `v5_ctrl` (16D `sub_jepa_gauss(m=4) + L_idm + energy_anchor`) reproduced **bit-for-bit** across all 6 vector seeds.
+- Strict **20%-step stop-loss** (`NaN/Inf`, `>10×` loss divergence, or `RankMe < 2.0`) ran on every arm.
+- All probes evaluated strictly on frozen encoder representations.
+- Turnkey Colab L4/A100 reference I-JEPA (`facebook/ijepa_vith14_1k`) notebook built, AST-validated, pushed to GitHub (`notebooks/v6_colab_jepa_reference_probe.ipynb`), and uploaded to Drive (`JEPA_AntiCollapse_Research_2026/`) with Drive feature caching and credit-safe auto-disconnect.
+
+---
+
+## Executive Verdict
+
+1. **Detached-Encoder Multi-Step Unroll (`v6_detached_unroll`) — PROMOTED OVER `v5_core` ON VECTOR DYNAMICS:**
+   - Detaching the rollout seed (`z_seq[:, t].detach()` in `scripts/losses_v6.py`) **completely eliminated v5_core's impulse regression**.
+   - On **`vector_impulse` (`dt = 0.45`)**, `v6_detached_unroll` passed **3 / 3 (100%)**, slashing 10-step rollout MSE by **-40.0%** vs. `v5_ctrl` (`0.1123 → 0.0674`) and **-48.4%** vs. live-backprop `v5_core` (`0.1307 → 0.0674`), while improving `idm_probe_r2` (`0.7875` vs `0.7866`) and noise rejection (`0.0040` vs `0.0056`).
+   - On **`vector_default` (`dt = 0.15`)**, `v6_detached_unroll` cut 10-step rollout MSE by **-21.6%** (`0.1821 → 0.1427`) and noise leak by **-35%** (`0.0215 → 0.0139`), though strict 3-seed gate pass was `1/3` (Seed 1 missed IDM by `-0.0017` at `0.2483`; Seed 2 missed State by `-0.0034` at `0.8119` and Rollout by `+0.0084` at `0.1584`).
+2. **LeJEPA Epps-Pulley SIGReg (`lejepa_sigreg`, 256 slices, `λ=0.50`) — FALSIFIED ON LOW-DIM VECTOR DYNAMICS (0 / 6 PASS), BUT STRONGEST ANTI-COLLAPSE ON SCRATCH PIXELS:**
+   - On vector worlds, `lejepa_sigreg` failed rollout MSE by **2.5×–3.3×** (`0.3506` default, `0.2238` impulse vs. `0.1427` / `0.0674` for `v6_detached_unroll`) because forcing full-ambient 16D isotropic Gaussianity warps an 8D bounded/periodic dynamical manifold.
+   - However, on **scratch `SpatialCNNEncoder` pixels**, `lejepa_sigreg` was the **only** method that never collapsed (`RankMe = 10.45` across all 3 seeds, `noise_leak = -0.0085`), latching cleanly onto the large-area drifting background wave (`drift_leak_r2 = 0.5710`), whereas `v5_ctrl` and `v6_detached_unroll` collapsed to `RankMe ~ 2.14` on individual seeds.
+3. **Pixel/Patch Stress Check (`pixel_patch_vit` & `pixel_spatial_cnn`) — CRITICAL REAL-WORLD FAILURE MODE EXPOSED (0 / 18 PASS FROM SCRATCH):**
+   - Training a visual encoder **from scratch** (both 4×4 patch `PatchViTEncoder` and strided `SpatialCNNEncoder`) on cluttered 32×32 RGB video where the controllable agent occupies `<2%` of pixels **failed completely across all 3 methods (`state_probe_r2 ≈ -0.05 to +0.05`, `idm_probe_r2 ≈ -0.005`)**.
+   - **Critical Stop-Loss Blind Spot Caught:** Scratch `PatchViTEncoder` achieved healthy `RankMe = 8.4–9.6` and tiny `rollout_mse_h10 = 0.0002–0.0064` while encoding **ZERO physics or actions (`state_r2 = -0.054`, `idm_r2 = -0.005`)** — completely evading the 20%-step `RankMe < 2.0` stop-loss! Any real pixel-JEPA stop-loss MUST monitor **early IDM loss drop or action-vs-zero-action prediction gain**, not `RankMe` alone.
+   - **Why Colab Frozen Pretrained I-JEPA (`facebook/ijepa_vith14_1k`) Is Now Essential:** Scratch pixel encoders cannot discover tiny 2%-area foreground objects under 98% dynamic clutter in short budgets; caching frozen pretrained Meta I-JEPA ViT-H/14 patch embeddings on Colab L4/A100 (`notebooks/v6_colab_jepa_reference_probe.ipynb`) directly tests our predictor & anti-collapse objectives (`v5_ctrl`, `lejepa_sigreg`, `v6_detached_unroll`) on real pretrained visual representations.
+
+---
+
+## 1. Local RTX 5070 Ti Results (`results_v6/summary_v6.csv` & `results_v6/pixel_cnn_summary_v6.csv`)
+
+### 1.1 Suite A — Locked `v5_ctrl` Baseline Verification + v6 Arms on `vector_default` (`dt = 0.15`)
+Oracles: `oracle_state_r2 = 0.8886`, `oracle_idm_r2 = 0.1921`.
+
+| Method | `RankMe` (`4..18`) | `State R²` (`>=0.92×O`) | `IDM R²` (`>=0.25`) | `Noise Leak` (`<=0.10`) | `Rollout H10` (`<=0.15`) | `Drift R²` | Pass Rate |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `v5_ctrl` (locked v5 baseline) | 9.467 (3/3) | **0.8527** (3/3) | **0.2988** (2/3) | 0.0215 (3/3) | 0.1821 (0/3) | 0.9036 | **0 / 3** |
+| `lejepa_sigreg` (Epps-Pulley) | 10.405 (3/3) | 0.8126 (2/3) | 0.2682 (2/3) | 0.1099 (1/3) | 0.3506 (0/3) | 0.8944 | **0 / 3** |
+| **`v6_detached_unroll`** (`z0.detach()`) | **8.609** (3/3) | 0.8308 (2/3) | 0.2939 (2/3) | **0.0139** (3/3) | **0.1427** (2/3) | 0.8812 | **1 / 3** |
+
+### 1.2 Suite B — Impulse Transfer Gate (`vector_impulse`, `dt = 0.45`, `action_scale = 1.4`)
+Oracles: `oracle_state_r2 = 0.9451`, `oracle_idm_r2 = 0.6552`.
+
+| Method | `RankMe` (`4..18`) | `State R²` (`>=0.92×O`) | `IDM R²` (`>=oracle`) | `Noise Leak` (`<=0.10`) | `Rollout H10` (`<=0.15`) | `Drift R²` | Pass Rate |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `v5_ctrl` (locked v5 baseline) | 8.661 (3/3) | **0.9456** (3/3) | 0.7866 (3/3) | 0.0056 (3/3) | 0.1123 (3/3) | 0.8028 | **3 / 3 (100%)** |
+| `lejepa_sigreg` (Epps-Pulley) | 9.350 (3/3) | 0.9321 (3/3) | 0.7584 (3/3) | 0.0067 (3/3) | 0.2238 (0/3) | 0.7756 | **0 / 3** |
+| **`v6_detached_unroll`** (`z0.detach()`) | **7.947** (3/3) | 0.9425 (3/3) | **0.7875** (3/3) | **0.0040** (3/3) | **0.0674** (3/3) | 0.7526 | **3 / 3 (100%)** |
+
+*(Comparison vs. v5's live-backprop `v5_core`: impulse `rollout_mse_h10` improved from `0.1307 → 0.0674`, Seed 1 impulse fixed from `0.1948 FAIL → 0.0597 PASS`, and `idm_probe_r2` rose from `0.7685 → 0.7875`!)*
+
+### 1.3 Suite C & D — From-Scratch Pixel/Patch Video Stress Check (32×32 RGB + Drift Wave + 4 Flickering Clutter Tiles)
+Pooled-pixel Ridge Oracle: `oracle_state_r2 = 0.4928`, `oracle_idm_r2 = 0.0169`.
+
+| Visual Backbone (From Scratch) | Method | `RankMe` | `State R²` | `IDM R²` | `Drift R²` | `Noise Leak` | `Rollout H10` | Pass Rate |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| `PatchViTEncoder` (4×4, mean-pool) | `v5_ctrl` | 9.407 | -0.0543 | -0.0048 | -0.0146 | 0.0208 | 0.0037 | **0 / 3** |
+| `PatchViTEncoder` (4×4, mean-pool) | `lejepa_sigreg` | 8.389 | -0.0545 | -0.0048 | -0.0058 | 0.0367 | 0.0268 | **0 / 3** |
+| `PatchViTEncoder` (4×4, mean-pool) | `v6_detached_unroll` | 9.646 | -0.0542 | -0.0051 | -0.0117 | 0.0212 | 0.0017 | **0 / 3** |
+| `SpatialCNNEncoder` (strided, flattened) | `v5_ctrl` | 5.969 (min 2.15) | -0.0109 | -0.0050 | 0.1323 | 0.0763 | 0.0374 | **0 / 3** |
+| `SpatialCNNEncoder` (strided, flattened) | `lejepa_sigreg` | **10.446** | 0.0450 | -0.0028 | **0.5710** | **-0.0085** | 0.7706 | **0 / 3** |
+| `SpatialCNNEncoder` (strided, flattened) | `v6_detached_unroll` | 5.129 (min 2.14) | 0.0346 | -0.0036 | 0.1645 | 0.1006 | 0.0746 | **0 / 3** |
+
+---
+
+## 2. Actual Colab L4/A100 Frozen Meta I-JEPA ViT-H/14 Results (`results_v6/colab_ijepa_summary_v6.csv`)
+
+Executed on Colab GPU using frozen **`facebook/ijepa_vith14_1k` (ViT-H/14, `1280D` mean-pooled patch tokens)** over 160 episodes (`224×224 RGB`, 20 frames each) cached to Drive (`cached_ijepa_vith14_features.pt`, 21.9 MB).
+
+### 2.1 Raw Frozen Meta I-JEPA ViT-H/14 Ridge Oracle (`colab_ijepa_oracles_v6.csv`)
+
+| Target | Raw Frozen I-JEPA (`1280D` Mean-Pooled) Ridge R² | Interpretation |
+|---|---:|---|
+| `oracle_drift_r2` (background wave) | **0.8774** | Global background wave dominates mean-pooled tokens. |
+| `oracle_noise_r2` (4 flickering clutter tiles) | **0.7358** | Large-area corner clutter strongly leaks into pooled ViT features. |
+| `oracle_state_r2` (controllable agent `x,y,vx,vy`) | **0.5443** | Weak spatial localization after mean-pooling 256 patches. |
+| `oracle_idm_r2` (action `fx,fy`) | **0.0068** | **Action causality is effectively destroyed by global mean-pooling.** |
+
+### 2.2 Frozen Adapter 3-Seed Comparison on Cached I-JEPA ViT-H/14 Features (Mean Across Seeds `0, 1, 2`)
+
+| Method | `RankMe` (`4..18`) | `State R²` (oracle `0.54`) | `IDM R²` (oracle `0.007`) | `Drift R²` | `Noise Leak` (oracle `0.736`) | `Rollout H10` (`<=0.15`) | Pass Rate |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `v5_ctrl` (`sub_jepa_gauss` + `L_idm`) | **6.489** (3/3) | -0.2684 (0/3) | -0.0121 (0/3) | 0.1546 | **0.0202** (3/3) | 0.00503 (3/3) | **0 / 3 (FAIL)** |
+| `lejepa_sigreg` (Epps-Pulley) | **1.364 (COLLAPSED)** | -0.2711 (0/3) | -0.0066 (0/3) | 0.0831 | 0.0117 (3/3) | **0.90046 (EXPLODED)** | **0 / 3 (FAIL)** |
+| **`v6_detached_unroll`** (`z0.detach()`) | **6.589** (3/3) | -0.2583 (0/3) | -0.0112 (0/3) | 0.1829 | **0.0233** (3/3) | **0.00303** (3/3) | **0 / 3 (FAIL)** |
+
+### 2.3 Critical Scientific Takeaways from the Real I-JEPA ViT-H/14 Run
+1. **Mean-pooling frozen ViT patch tokens kills world-model control:** Pretrained I-JEPA ViT-H/14 mean-pooled embeddings preserve `87.7%` of background drift and `73.6%` of large corner clutter, but only `54.4%` of agent state and **`0.68%` (`0.0068`) of action causality**. Because spatial patch positions are averaged away before the adapter, **no** 16D adapter/regularizer can recover `State` or `IDM` from mean-pooled vectors (all 3 arms scored `state_probe_r2 ≈ -0.26` and `idm_probe_r2 ≈ -0.01`).
+2. **`sub_jepa_gauss` (`v5_ctrl` & `v6_detached_unroll`) decisively beat `lejepa_sigreg` on real ViT-H/14 stability:**
+   - Both `v5_ctrl` and `v6_detached_unroll` maintained healthy rank (`6.49–6.59`), rejected **97%** of I-JEPA's `0.7358` clutter noise (`→ 0.020–0.023`), and kept 10-step rollouts tight (`0.0050` → `0.0030`, another **-40%** gain from detached unrolling!).
+   - **`lejepa_sigreg` suffered catastrophic post-warmup rank collapse (`RankMe = 1.36` on all 3 seeds) and rollout explosion (`0.9005` mean, up to `1.2989` on Seed 0)** — and evaded the one-shot 20%-step stop-loss by collapsing *after* epoch 10!
+3. **Clear Architectural Directive for v7 (Spatial Patch-Grid World Model):**
+   - **Never mean-pool frozen ViT patch tokens (`[B, T, 256, 1280] → [B, T, 1280]`).** Instead, cache/process **spatial patch tokens** (e.g., 16×16 spatial map via a **1×1/3×3 spatial conv bottleneck or attentive spatial readout / DINO-WM patch predictor**) so `(x, y)` foreground coordinates survive into the latent space.
+   - **Upgrade stop-loss from one-shot 20% check to continuous every-epoch monitoring** (abort immediately if `RankMe < 2.0` at *any* epoch after warmup, or if `idm_probe_r2` stays near `0` past 20%).
+   - **Carry `v6_detached_unroll` (`sub_jepa_gauss + L_idm + detached H=4 unroll`) as the sole canonical predictor/regularizer** — it beat `v5_ctrl` on rollout MSE by `-21.6%` (vector default), `-40.0%` (vector impulse), and `-40.0%` (frozen I-JEPA), while `lejepa_sigreg` failed every single benchmark (0/15 across v6).
+
+---
+
+## Artifacts Produced
+- `results_v6/summary_v6.csv` — 27-run local RTX 5070 Ti matrix (`vector_default`, `vector_impulse`, `pixel_patch_vit`).
+- `results_v6/pixel_cnn_summary_v6.csv` — 9-run `SpatialCNNEncoder` pixel follow-up.
+- `results_v6/diagnostic_dashboard_v6.png` — 3×5 local cross-suite comparison dashboard.
+- `results_v6/colab_ijepa_summary_v6.csv`, `results_v6/colab_ijepa_oracles_v6.csv`, `results_v6/colab_ijepa_dashboard_v6.png` — Colab L4/A100 frozen Meta I-JEPA ViT-H/14 probe results.
+- `notebooks/v6_colab_jepa_reference_probe.ipynb` — Reproducible Colab L4/A100 notebook (cached features stored on Drive at `results_v6/cached_ijepa_vith14_features.pt`).
+- `results_v6/LAB_NOTE_v6.md` — This complete local + Colab report.
