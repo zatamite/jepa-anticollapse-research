@@ -1,0 +1,22 @@
+{
+  "methods": [
+    "sub_jepa_idm",
+    "idm_grad_isolated",
+    "counterfactual_delta",
+    "bottleneck_sub_jepa_idm"
+  ],
+  "seeds": [0, 1, 2],
+  "train_episodes": 240,
+  "test_episodes": 80,
+  "episode_len": 40,
+  "obs_dim": 32,
+  "hidden_dim": 128,
+  "latent_dim": 32,
+  "proj_m": 8,
+  "batch_size": 32,
+  "epochs": 60,
+  "lr": 0.001,
+  "lambda_sub": 0.10,
+  "lambda_idm": 0.50,
+  "idm_enc_scale": 0.15
+}

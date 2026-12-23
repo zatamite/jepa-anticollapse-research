@@ -1,21 +1,19 @@
-# JEPA Anti-Collapse Research Bundle — v3 (Factored Subspace: z = [z_ctrl, z_bg])
+# JEPA Anti-Collapse Research Bundle — v4 (Multi-Hypothesis Fodder Matrix)
 
-This **v3** bundle tests **explicit subspace factorization** to solve the stubborn ~0.90 `drift_leak_r2` problem found in v2:
-- **v1** falsified `action_jacobian_hinge` and full-ambient `sacreg_backbone_loss`.
-- **v2** established `sub_jepa_idm` as the strongest unfactored objective (2/3 seeds PASS, beating raw-obs IDM oracle by +57.5% and state oracle at 97.6%), but **every** method still absorbed the 4D sinusoidal background drift (`drift_leak_r2 ≈ 0.89–0.92`).
-- **v3** splits the latent representation into $z = [z_{\text{ctrl}}, z_{\text{bg}}]$ (e.g., 16D controllable + 16D background context):
-  - `z_ctrl`: receives **action-conditioned rollout prediction** + **explicit `L_idm`** + **`sub_jepa_gauss`** (two-sided covariance anchor).
-  - `z_bg`: receives **action-free (unconditioned) prediction** + **`sub_jepa_gauss`**.
-  - **Cross-subspace orthogonality (`L_ortho`)**: penalizes squared cross-covariance between centered `z_ctrl` and `z_bg` so predictable drift moves into `z_bg` instead of contaminating `z_ctrl`.
+This **v4** bundle tests **four nutrient-dense hypotheses simultaneously** on the exact same shared-`(W1, W2)` hostile 2D physics splits as v2/v3, plus a **cross-regime transfer probe** (higher `dt` / impulse-dominated physics) so we don't invent single-gauge tricks:
 
-## Controls Included
-1. `sub_jepa_idm_unfactored` — v2 leader baseline (32D unified latent, same total capacity).
-2. `factored_no_ortho` — $z=[z_{\text{ctrl}}, z_{\text{bg}}]$ split with separate heads, **no** cross-covariance penalty (tests if architectural split alone separates drift).
-3. `factored_ortho` — full v3 method with `L_ortho` separating `z_ctrl` and `z_bg`.
+1. **`sub_jepa_idm` (v2/v3 control):** Unfactored 32D `sub_jepa_gauss + L_idm`.
+2. **`idm_grad_isolated` (Hypothesis A — Gradient Isolation):** Same encoder/predictor/IDM head, but `L_idm`'s encoder gradient is **detached/scaled (`idm_enc_scale = 0.15`)** so `IDMHead` still learns from `z` without letting it invert `tanh` to pull in 8D distractor noise.
+3. **`counterfactual_delta` (Hypothesis B — Intervention Factorization):** Predicts the **action-conditioned delta** $\Delta z(a) = P(z_t, a_t) - P(z_t, 0)$ alongside a baseline drift predictor $B(z_t)$—no symmetric orthogonality penalty, no 1-step autonomous trap.
+4. **`bottleneck_sub_jepa_idm` (Hypothesis C — Capacity-Starved Bottleneck):** Tighter 16D latent (`latent_dim = 16`, `proj_m = 4`) + `L_idm` + mild L2 energy anchor to test whether low-rank compression is the real noise killer.
+
+## Cross-Regime Sanity Check
+Run `--regime impulse` (`dt = 0.45`, stronger action impulses) to see if the winner holds when actions are less buried in 1-step inertia.
 
 ## Quickstart
 ```bash
 python -m pip install -r requirements.txt
-python scripts/run_ablation_v3.py --config configs/v3_ablation.json
-python scripts/plot_results_v3.py --input results_v3/summary_v3.csv --oracles results_v3/oracles_v3.csv
+python scripts/run_ablation_v4.py --config configs/v4_matrix.json
+python scripts/run_ablation_v4.py --config configs/v4_matrix.json --regime impulse --out-dir results_v4_impulse
+python scripts/plot_results_v4.py --input results_v4/summary_v4.csv --oracles results_v4/oracles_v4.csv
 ```

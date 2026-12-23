@@ -1,0 +1,13 @@
+backbone_rankme,state_probe_r2,idm_probe_r2,drift_leak_r2,distractor_leak_r2,rollout_mse_h10,action_jac_diag,method,seed,oracle_state_r2,oracle_idm_r2,passed_all_gates
+14.818,0.9105,0.3471,0.9088,0.1438,0.10557,0.6283,sub_jepa_idm,0,0.9195,0.2376,True
+13.19,0.9086,0.3242,0.9368,0.0126,0.1246,0.5849,idm_grad_isolated,0,0.9195,0.2376,True
+13.139,0.8861,0.3354,0.8924,0.0196,0.1134,0.5177,counterfactual_delta,0,0.9195,0.2376,True
+9.448,0.9069,0.3513,0.9173,0.01,0.15907,0.594,bottleneck_sub_jepa_idm,0,0.9195,0.2376,True
+15.336,0.8349,0.2605,0.8811,0.2478,0.10236,0.5905,sub_jepa_idm,1,0.86,0.1648,False
+12.782,0.822,0.2294,0.8935,0.08,0.11008,0.4646,idm_grad_isolated,1,0.86,0.1648,False
+12.585,0.7852,0.2211,0.8662,0.0841,0.11866,0.4352,counterfactual_delta,1,0.86,0.1648,False
+9.639,0.8204,0.2446,0.8705,0.042,0.19539,0.5419,bottleneck_sub_jepa_idm,1,0.86,0.1648,False
+14.56,0.8547,0.2887,0.9118,0.1144,0.11486,0.5918,sub_jepa_idm,2,0.8862,0.174,True
+13.252,0.8276,0.2505,0.9248,0.0204,0.14051,0.5256,idm_grad_isolated,2,0.8862,0.174,True
+12.987,0.7845,0.2085,0.9064,0.0292,0.13845,0.4776,counterfactual_delta,2,0.8862,0.174,False
+9.313,0.8309,0.3004,0.9231,0.0124,0.19174,0.5169,bottleneck_sub_jepa_idm,2,0.8862,0.174,True
