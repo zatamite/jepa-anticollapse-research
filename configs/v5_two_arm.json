@@ -1,0 +1,22 @@
+{
+  "methods": [
+    "v5_ctrl",
+    "v5_core"
+  ],
+  "seeds": [0, 1, 2],
+  "train_episodes": 240,
+  "test_episodes": 80,
+  "episode_len": 40,
+  "obs_dim": 32,
+  "hidden_dim": 128,
+  "latent_dim": 16,
+  "proj_m": 4,
+  "batch_size": 32,
+  "epochs": 60,
+  "lr": 0.001,
+  "lambda_sub": 0.10,
+  "lambda_idm": 0.50,
+  "lambda_energy": 0.05,
+  "unroll_horizon": 4,
+  "lambda_unroll": 0.75
+}

@@ -1,19 +1,14 @@
-# JEPA Anti-Collapse Research Bundle — v4 (Multi-Hypothesis Fodder Matrix)
+# JEPA Anti-Collapse Research Bundle — v5 (Lopsided 2-Arm + Transfer Gate)
 
-This **v4** bundle tests **four nutrient-dense hypotheses simultaneously** on the exact same shared-`(W1, W2)` hostile 2D physics splits as v2/v3, plus a **cross-regime transfer probe** (higher `dt` / impulse-dominated physics) so we don't invent single-gauge tricks:
-
-1. **`sub_jepa_idm` (v2/v3 control):** Unfactored 32D `sub_jepa_gauss + L_idm`.
-2. **`idm_grad_isolated` (Hypothesis A — Gradient Isolation):** Same encoder/predictor/IDM head, but `L_idm`'s encoder gradient is **detached/scaled (`idm_enc_scale = 0.15`)** so `IDMHead` still learns from `z` without letting it invert `tanh` to pull in 8D distractor noise.
-3. **`counterfactual_delta` (Hypothesis B — Intervention Factorization):** Predicts the **action-conditioned delta** $\Delta z(a) = P(z_t, a_t) - P(z_t, 0)$ alongside a baseline drift predictor $B(z_t)$—no symmetric orthogonality penalty, no 1-step autonomous trap.
-4. **`bottleneck_sub_jepa_idm` (Hypothesis C — Capacity-Starved Bottleneck):** Tighter 16D latent (`latent_dim = 16`, `proj_m = 4`) + `L_idm` + mild L2 energy anchor to test whether low-rank compression is the real noise killer.
-
-## Cross-Regime Sanity Check
-Run `--regime impulse` (`dt = 0.45`, stronger action impulses) to see if the winner holds when actions are less buried in 1-step inertia.
+Focused follow-up to v4 following the 70 / 20 / 10 compute split:
+1. **`v5_core` (70% focus — `bottleneck_sub_jepa_idm_unroll`):** D=16, proj_m=4, `sub_jepa_gauss + L_idm` + short multi-step unrolled rollout loss (`unroll_horizon = 4`). No new hinges, no `volume_upper_clamp`, no `z_bg` orthogonality penalty.
+2. **`v5_ctrl` (20% focus — `sub_jepa_idm_1step`):** Unmodified D=16 `sub_jepa_gauss + L_idm` on the exact same seeds to isolate whether unrolling actually improves rollout MSE without hurting noise rejection or IDM.
+3. **`v5_transfer` (10% gate — `--regime impulse`):** Re-runs the same comparison at `dt = 0.45, action_scale = 1.4` as a go/no-go check against single-gauge overfitting.
 
 ## Quickstart
 ```bash
 python -m pip install -r requirements.txt
-python scripts/run_ablation_v4.py --config configs/v4_matrix.json
-python scripts/run_ablation_v4.py --config configs/v4_matrix.json --regime impulse --out-dir results_v4_impulse
-python scripts/plot_results_v4.py --input results_v4/summary_v4.csv --oracles results_v4/oracles_v4.csv
+python scripts/run_ablation_v5.py --config configs/v5_two_arm.json
+python scripts/run_ablation_v5.py --config configs/v5_two_arm.json --regime impulse --out-dir results_v5_impulse
+python scripts/plot_results_v5.py --input results_v5/summary_v5.csv --oracles results_v5/oracles_v5.csv
 ```
