@@ -1,35 +1,30 @@
-# JEPA Anti-Collapse Research Bundle (Antigravity Ready)
+# JEPA Anti-Collapse Research Bundle — v2 (Oracle-Calibrated & Failure-Informed)
 
-This is a **falsification-first** research bundle built to test anti-collapse hypotheses for Joint-Embedding Predictive Architectures (JEPAs) on a local GPU (e.g., RTX 5070 Ti 12GB VRAM) with zero hype and explicit failure criteria.
+This **v2** bundle fixes the two benchmark harness bugs discovered during the v1 RTX 5070 Ti audit (`LAB_NOTE.md`), retires the falsified `cjrpt` training terms (`action_jacobian_hinge` and full-ambient `sacreg_backbone_loss`), and introduces **oracle-calibrated falsification gates** plus **explicit inverse-dynamics supervision (`L_idm`)**.
 
-## Grounding & 2026 Literature Anchors
-- **λ-JEPA / SACReg** (`arXiv:2609.35288`, Sept 2026): Shows that projector-only anti-collapse does not guarantee a high-rank backbone; applies Spectral Anti-Collapse Regularization (SACReg) directly to backbone representations.
-  - Repo reference: `https://github.com/berkerdemirel/lambda-jepa`
-- **Sub-JEPA / LeWorldModel** (`arXiv:2605.09241v1`, May 2026): Extends LeWM by replacing global ambient Gaussian regularization with subspace Gaussian regularization over frozen row-orthonormal random projections.
-- **Physically Grounded JEPA / GAWM** (`arXiv:2609.03565v2`, Sept 2026): Combines inverse dynamics (`L_idm`) with state alignment (`L_sa`) to prevent transition-subspace collapse.
-  - Repo reference: `https://github.com/zsibot/gawm`
-- **Hamiltonian JEPA** (`arXiv:2609.33497`, Sept 2026): Action-conditioned world models with structured predictors and inherited control state.
-
-## Critical Self-Audit (Where CJ-RPT Could Fail)
-Before running a single epoch, treat the proposed **CJ-RPT** hypothesis skeptically:
-1. **Entropy vs. Isotropy:** Pushing singular values flatter (`spectral_floor_loss`) prevents rank collapse, but on a truly low-dimensional dynamical system (e.g., 2D pendulum), forcing high rank across 64 latent dims can **inject noise dimensions** that hurt planning.
-2. **Action-Jacobian Gaming:** A hinge loss on `||P(z, a+da) - P(z, a)|| / ||da||` can be *cheated* by a predictor adding a high-frequency linear term in `a` that cancels out on real transitions or blows up multi-step rollouts.
-3. **Volume Preservation vs. Dissipative Physics:** Real physical systems (friction, damping) *contract* phase-space volume. Hard `det(J_P) ≈ 1` is only valid for conservative/Hamiltonian systems; it should be a *soft lower bound / spectral clamp*, not an equality.
+## What Changed From v1 → v2 (Driven by v1 Failures)
+1. **Shared observation gauge (`W1, W2`):** Train and test splits now share the exact same nonlinear observation projection `(W1, W2)` per seed—eliminating the OOD re-projection bug that invalidated v1.
+2. **Capped-rank / subspace regularization:** Replaces full-ambient `sacreg_backbone_loss` (which drove `RankMe` to ~31.7/32 and absorbed 8D distractor noise at `0.70–0.76 R²`) with:
+   - `sub_jepa_gauss`: subspace Gaussian regularization over frozen row-orthonormal random projections (the cleanest v1 winner).
+   - `rank_floor_hinge`: a soft floor hinge that stops pushing entropy once effective rank clears a target floor (default `8.0`).
+3. **Explicit inverse-dynamics supervision (`L_idm`):** Retires `action_jacobian_hinge` as a training loss (which caused Action-Jacobian Gaming: `idm_probe_r2` collapsed 7.4× when pushed active). Action sensitivity is kept **strictly as a read-only diagnostic**.
+4. **Oracle-calibrated gates:** Before running any JEPA model, `run_ablation_v2.py` computes a raw-observation Ridge oracle ceiling on the exact same train/test split and sets relative pass/fail gates alongside absolute sanity checks.
+5. **Failure-mode logging:** Every run logs `drift_leak_r2`, `distractor_leak_r2`, `jacobian_sensitivity_diag` (read-only), and `rollout_mse_h10` so you can spot slow-feature shortcuts, noise leakage, or gaming even when `RankMe` looks healthy.
 
 ## Bundle Contents
-- `docs/HANDOFF.md` — Exact instructions and falsification gates for your Antigravity agent.
-- `docs/THEORY_AUDIT.md` — Mathematical critique of CJ-RPT vs. λ-JEPA / LeWM / GAWM.
-- `scripts/synthetic_world.py` — Controlled 2D damped/driven physics environment with *distractor noise* and *background drift* designed specifically to trigger collapse and shortcut cheating.
-- `scripts/metrics.py` — Rigorous diagnostics: `RankMe` (effective rank), `Action-Sensitivity Ratio`, `IDM R² Probe`, `1-step & H-step Rollout Error`, and `Dead-Dim Count`.
-- `scripts/models.py` — Clean encoder/predictor/head architectures (PyTorch).
-- `scripts/losses.py` — Apples-to-apples implementations: `baseline_ema`, `vicreg`, `sacreg_backbone`, `sub_jepa_gauss`, and `cjrpt` (with toggleable terms).
-- `scripts/run_ablation.py` — End-to-end ablation runner that trains every method across multiple seeds, saves JSON/CSV metrics, and prints a pass/fail verdict against falsification gates.
-- `scripts/plot_results.py` — Generates diagnostic plots (effective rank vs. step, rollout drift, action probe R²) from `results/summary.csv`.
-- `configs/default_ablation.json` — Default hyperparameters sized to run fast (<3 min total on RTX 5070 Ti).
+- `docs/HANDOFF_v2.md` — Exact instructions, oracle-calibrated gates, and Drive publishing steps for your Antigravity agent.
+- `docs/LESSONS_FROM_V1.md` — Compact post-mortem of what v1 taught us (so the agent never repeats dead ends).
+- `scripts/synthetic_world_v2.py` — Shared-`(W1, W2)` hostile 2D physics world with deterministic episode splitting.
+- `scripts/models.py` — Clean encoder, projector, residual action predictor, and optional lightweight IDM head.
+- `scripts/losses_v2.py` — `vicreg_loss`, `sub_jepa_gauss_loss`, `rank_floor_hinge`, `idm_supervision_loss`, and one-sided `volume_upper_clamp`.
+- `scripts/metrics_v2.py` — Frozen-backbone probes (`RankMe`, `dead_dims`, `state_probe_r2`, `drift_leak_r2`, `distractor_leak_r2`, `idm_probe_r2`, `rollout_mse_h10`, and read-only `action_jac_diag`).
+- `scripts/run_ablation_v2.py` — Oracle-calibrated 3-seed ablation runner saving `results_v2/summary_v2.csv` and `results_v2/oracles_v2.csv`.
+- `scripts/plot_results_v2.py` — Generates `results_v2/diagnostic_dashboard_v2.png` with oracle ceiling reference lines.
+- `configs/v2_ablation.json` — Default v2 configuration (60 epochs, 3 seeds, fast on RTX 5070 Ti).
 
 ## Quickstart
 ```bash
 python -m pip install -r requirements.txt
-python scripts/run_ablation.py --config configs/default_ablation.json
-python scripts/plot_results.py --input results/summary.csv
+python scripts/run_ablation_v2.py --config configs/v2_ablation.json
+python scripts/plot_results_v2.py --input results_v2/summary_v2.csv --oracles results_v2/oracles_v2.csv
 ```

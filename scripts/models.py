@@ -45,5 +45,18 @@ class ActionPredictor(nn.Module):
         )
 
     def forward(self, z, a):
-        # Residual dynamics parameterization
         return z + self.net(torch.cat([z, a], dim=-1))
+
+
+class IDMHead(nn.Module):
+    """Lightweight inverse-dynamics head predicting action a_t from (z_t, z_{t+1})."""
+    def __init__(self, latent_dim: int = 32, action_dim: int = 2, hidden_dim: int = 64):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(latent_dim * 2, hidden_dim),
+            nn.SiLU(),
+            nn.Linear(hidden_dim, action_dim),
+        )
+
+    def forward(self, z_t, z_next):
+        return self.net(torch.cat([z_t, z_next], dim=-1))
