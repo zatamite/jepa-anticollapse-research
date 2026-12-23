@@ -1,0 +1,3 @@
+representation,mode,rankme_all,rankme_static,rankme_motion,rankme_occlusion,static_step_delta,motion_step_delta,occlusion_step_delta,motion_to_static_snr,static_consec_cos,occlusion_recovery_cos,passive_pred_nmse_h5,ijepa_rtx5070ti_fps
+frozen_ijepa_meanpool_1280d,NON_CAUSAL_PASSIVE_SENSOR_STRESS,51.628,54.125,34.757,23.884,0.1306,0.2361,0.6229,1.808,0.9986,0.3157,,86.1
+pure_softmax_sigreg_16d,NON_CAUSAL_PASSIVE_SENSOR_STRESS,2.905,7.353,3.161,2.165,0.0378,0.184,0.1586,4.864,0.9995,-0.1166,3.3334,86.1

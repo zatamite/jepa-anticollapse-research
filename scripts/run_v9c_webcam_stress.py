@@ -44,18 +44,32 @@ def center_crop_224(bgr_frame: np.ndarray) -> np.ndarray:
     return (resized.astype(np.float32) / 255.0).transpose(2, 0, 1)
 
 
+def draw_banner(bgr: np.ndarray, title: str, sub: str, color=(42, 165, 245)) -> np.ndarray:
+    vis = bgr.copy()
+    cv2.rectangle(vis, (0, 0), (vis.shape[1], 74), (20, 20, 24), -1)
+    cv2.putText(vis, title, (14, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.85, color, 2, cv2.LINE_AA)
+    cv2.putText(vis, sub, (14, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.58, (235, 235, 240), 1, cv2.LINE_AA)
+    return vis
+
+
 def capture_clip(cap: cv2.VideoCapture, label: str, instruction: str, n_frames: int, fps: float, interactive: bool) -> np.ndarray:
     print(f"\n=== Condition: {label} ===")
-    print(f"Instruction: {instruction}")
+    print(f"Instruction: {instruction}", flush=True)
+    win = "JEPA v9C Passive Webcam Stress (Non-Causal)"
     if interactive:
         input("Press ENTER when ready to record (~" + f"{n_frames / fps:.0f}s)...")
     else:
-        for c in (3, 2, 1):
-            print(f"  Starting in {c}...", flush=True)
-            time.sleep(1.0)
+        t_cd = time.perf_counter()
+        while time.perf_counter() - t_cd < 3.5:
+            ok, bgr = cap.read()
+            rem = max(0.0, 3.5 - (time.perf_counter() - t_cd))
+            if ok:
+                vis = draw_banner(bgr, f"GET READY: {label} ({rem:.1f}s)", instruction, color=(45, 190, 250))
+                cv2.imshow(win, vis)
+                cv2.waitKey(15)
 
     # Flush camera buffer
-    for _ in range(5):
+    for _ in range(3):
         cap.read()
 
     frames = []
@@ -67,6 +81,10 @@ def capture_clip(cap: cv2.VideoCapture, label: str, instruction: str, n_frames: 
         if not ok:
             raise RuntimeError(f"Webcam read failed during {label} at frame {i}")
         frames.append(center_crop_224(bgr))
+        rem_rec = max(0.0, (n_frames - i) / fps)
+        vis = draw_banner(bgr, f"RECORDING: {label} ({rem_rec:.1f}s left)", instruction, color=(60, 220, 95))
+        cv2.imshow(win, vis)
+        cv2.waitKey(1)
         sleep_s = target_t - time.perf_counter()
         if sleep_s > 0:
             time.sleep(sleep_s)
@@ -76,7 +94,7 @@ def capture_clip(cap: cv2.VideoCapture, label: str, instruction: str, n_frames: 
     mean_luma = float(arr.mean())
     std_luma = float(arr.mean(axis=(1, 2, 3)).std())
     px_delta = float(np.abs(arr[1:] - arr[:-1]).mean())
-    print(f"  Captured {n_frames} frames in {elapsed:.2f}s | mean_luma={mean_luma:.3f} | luma_std={std_luma:.4f} | mean_px_delta={px_delta:.4f}")
+    print(f"  Captured {n_frames} frames in {elapsed:.2f}s | mean_luma={mean_luma:.3f} | luma_std={std_luma:.4f} | mean_px_delta={px_delta:.4f}", flush=True)
     return arr
 
 
@@ -194,6 +212,7 @@ def main():
         }
     finally:
         cap.release()
+        cv2.destroyAllWindows()
 
     np.savez_compressed(raw_dir / "local_only_webcam_clips.npz", **clips)
     print(f"Saved local-only raw clips (gitignored) to {raw_dir / 'local_only_webcam_clips.npz'}")
