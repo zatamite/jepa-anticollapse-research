@@ -86,3 +86,22 @@ Following `v17`'s finding that `2×2`-pooled `336px` DINOv2 (`12×12`, `144` tok
 ## 4. Visual Audit (`colab_v17b_dashboard.png`)
 
 - Confirms all 6 summary panels cleanly match the CSVs: (1) tight parameter-efficiency drop from `untied_2L` (`13.02°`) → `x4_always` (`10.58°`) at equal `1.67M` params vs. `6L` (`4.32M`, `8.11°`); (2) open-loop horizon curves showing `x4_always` tracking between `untied_2L` and `untied_6L` cleanly to `h=10`; (3) flat `2.20` vs `2.31` adaptive loop bars visually exposing the weak contact-vs-noncontact separation; (4) real wall-clock savings (`418s → 288s`, beating `6L`'s `314s`); (5) `x4_always` leading `rotation_stress_10` (`62.1%`); (6) all 4 arms clearing `standard_15` (`>= 75%`). *(Minor cosmetic plot note: top-left `untied_2L_baseline` text label slightly touches the subplot title, and top-right legends in bottom panels partially overlap top bars — purely cosmetic, zero data ambiguity.)*
+
+---
+
+## 5. Follow-Up Zero-Retraining Checks (`v17C` 3-Seed Ensemble & `v17D` `K=3` Speed-Match)
+
+Both follow-ups reused the exact saved `v17b_looped_2L_x4_seed{0,1,2}.pt` checkpoints on the checksum-verified `rotation_stress_10` suite (`init_block_dist = 0.9180`, `init_ori_err_deg = 80.73°`, local RTX 5070 Ti):
+
+- **[`scripts/run_v17c_local_looped_ensemble.py`](../scripts/run_v17c_local_looped_ensemble.py) → [`colab_v17c_ensemble_mppi.csv`](colab_v17c_ensemble_mppi.csv), [`colab_v17c_ensemble_episodes.csv`](colab_v17c_ensemble_episodes.csv) (`9m 0s`):**
+  - Averaged CF-masks and `H=12` imagined costs across all 3 seeds (`5.010M` total params).
+  - **Result:** `61.48%` ori red (`31.10°` final, `min 21.91°`, `85.31%` dist red., `PASS`), **`523.9s` (`3.15×` slower than single `x4_always`)**.
+  - **Per-episode diagnosis:** 8/10 episodes converged sharply (median final **`14.95°`**, `Ep 3: 3.0°`, `Ep 5: 1.8°`), but two outliers (`Ep 6: 148.5° → 66.4°`, highest `ens_std = 0.541`; `Ep 2: 92.4° → 141.4°`) dragged the mean down. **Candid verdict:** Naive cost-averaging did **not** beat single-seed `x4_always` (`62.06%`) and is **not** worth `3.15×` latency.
+- **[`scripts/run_v17d_local_looped_k3_speedmatch.py`](../scripts/run_v17d_local_looped_k3_speedmatch.py) → [`colab_v17d_k3_mppi.csv`](colab_v17d_k3_mppi.csv) (`6m 52s`):**
+  - Ran the exact same `K=4`-trained weights at fixed **`K=3` loops** (`6` effective layers = exact `untied_6L` depth, `1.670M` params = `2.58×` smaller).
+  - **Result:** **`57.18% ± 5.92%`** (`54.1 / 53.4 / 64.0`), **`34.57° ± 4.78°`** (`min 27.06°`), **`83.77%` dist red.**, **`3/3 PASS`** in **`134.5s`** (within `8%` of `untied_6L`'s `124.3s`, `19%` faster than `x4_always` `166.4s`).
+  - **Clean Loop-Depth Ladder (`rotation_stress_10`, identical `1.67M` weights):**
+    - `adaptive_exit` (`~2.34` avg loops): `49.70% ± 22.19%` (`1/3 PASS`, `115.7s`)
+    - **`K=3` fixed (`6` eff. layers):** **`57.18% ± 5.92%`** (**`3/3 PASS`**, `134.5s` — **3.3× tighter seed SD than `untied_6L`'s `±19.32%`!**)
+    - **`K=4` fixed (`8` eff. layers):** **`62.06% ± 17.22%`** (**`3/3 PASS`**, `166.4s` — beats `untied_6L`'s `58.89% ± 19.32%`, `2/3 PASS`!)
+    - *(Reference `untied_6L`, `4.316M`: `58.89% ± 19.32%`, `2/3 PASS`, `124.3s`.)*

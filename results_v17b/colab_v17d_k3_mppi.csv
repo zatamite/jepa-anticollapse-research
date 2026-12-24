@@ -1,0 +1,4 @@
+suite,arm,params_M,n_loops,seed,mppi_eval_sec,init_block_dist,final_block_dist,min_block_dist,block_dist_reduction_pct,init_ori_err_deg,final_ori_err_deg,min_ori_err_deg,ori_err_reduction_pct,pass_rot_gate
+rotation_stress_10,looped_2L_x3_speedmatch,1.67,3,0,139.7,0.918,0.1755,0.1068,80.89,80.73,37.02,27.17,54.15,True
+rotation_stress_10,looped_2L_x3_speedmatch,1.67,3,1,129.7,0.918,0.1327,0.0645,85.54,80.73,37.63,31.36,53.38,True
+rotation_stress_10,looped_2L_x3_speedmatch,1.67,3,2,134.2,0.918,0.1388,0.0828,84.88,80.73,29.06,22.65,64.0,True

@@ -1,9 +1,9 @@
 # JEPA Anti-Collapse Research — Master Lab Log
 
-**Last Synced:** 2026-12-24 13:46  
+**Last Synced:** 2026-12-24 14:16  
 **GitHub Repo (Private):** https://github.com/zatamite/jepa-anticollapse-research  
 **Google Drive Folder:** https://drive.google.com/drive/folders/14YvJqVfmSd9zXbTTq5s-SA8NaF4qSiGb  
-**Versions Included:** v1, v2, v3, v4, v5, v6, v7, v8, v9a, v9b, v9b2, v9c, v10, v11, v12, v13, v14, v15, v15b, v16, v17, v17b, v18
+**Versions Included:** v1, v2, v3, v4, v5, v6, v7, v8, v9a, v9b, v9b2, v9c, v10, v11, v12, v13, v14, v15, v15b, v16, v17, v17b, v18, v18b
 
 ---
 ## [V1] Source: `results/LAB_NOTE.md`
@@ -1897,6 +1897,25 @@ Following `v17`'s finding that `2×2`-pooled `336px` DINOv2 (`12×12`, `144` tok
 
 ---
 
+## 5. Follow-Up Zero-Retraining Checks (`v17C` 3-Seed Ensemble & `v17D` `K=3` Speed-Match)
+
+Both follow-ups reused the exact saved `v17b_looped_2L_x4_seed{0,1,2}.pt` checkpoints on the checksum-verified `rotation_stress_10` suite (`init_block_dist = 0.9180`, `init_ori_err_deg = 80.73°`, local RTX 5070 Ti):
+
+- **[`scripts/run_v17c_local_looped_ensemble.py`](../scripts/run_v17c_local_looped_ensemble.py) → [`colab_v17c_ensemble_mppi.csv`](colab_v17c_ensemble_mppi.csv), [`colab_v17c_ensemble_episodes.csv`](colab_v17c_ensemble_episodes.csv) (`9m 0s`):**
+  - Averaged CF-masks and `H=12` imagined costs across all 3 seeds (`5.010M` total params).
+  - **Result:** `61.48%` ori red (`31.10°` final, `min 21.91°`, `85.31%` dist red., `PASS`), **`523.9s` (`3.15×` slower than single `x4_always`)**.
+  - **Per-episode diagnosis:** 8/10 episodes converged sharply (median final **`14.95°`**, `Ep 3: 3.0°`, `Ep 5: 1.8°`), but two outliers (`Ep 6: 148.5° → 66.4°`, highest `ens_std = 0.541`; `Ep 2: 92.4° → 141.4°`) dragged the mean down. **Candid verdict:** Naive cost-averaging did **not** beat single-seed `x4_always` (`62.06%`) and is **not** worth `3.15×` latency.
+- **[`scripts/run_v17d_local_looped_k3_speedmatch.py`](../scripts/run_v17d_local_looped_k3_speedmatch.py) → [`colab_v17d_k3_mppi.csv`](colab_v17d_k3_mppi.csv) (`6m 52s`):**
+  - Ran the exact same `K=4`-trained weights at fixed **`K=3` loops** (`6` effective layers = exact `untied_6L` depth, `1.670M` params = `2.58×` smaller).
+  - **Result:** **`57.18% ± 5.92%`** (`54.1 / 53.4 / 64.0`), **`34.57° ± 4.78°`** (`min 27.06°`), **`83.77%` dist red.**, **`3/3 PASS`** in **`134.5s`** (within `8%` of `untied_6L`'s `124.3s`, `19%` faster than `x4_always` `166.4s`).
+  - **Clean Loop-Depth Ladder (`rotation_stress_10`, identical `1.67M` weights):**
+    - `adaptive_exit` (`~2.34` avg loops): `49.70% ± 22.19%` (`1/3 PASS`, `115.7s`)
+    - **`K=3` fixed (`6` eff. layers):** **`57.18% ± 5.92%`** (**`3/3 PASS`**, `134.5s` — **3.3× tighter seed SD than `untied_6L`'s `±19.32%`!**)
+    - **`K=4` fixed (`8` eff. layers):** **`62.06% ± 17.22%`** (**`3/3 PASS`**, `166.4s` — beats `untied_6L`'s `58.89% ± 19.32%`, `2/3 PASS`!)
+    - *(Reference `untied_6L`, `4.316M`: `58.89% ± 19.32%`, `2/3 PASS`, `124.3s`.)*
+
+---
+
 ## [V18] Source: `results_v18/LAB_NOTE_v18.md`
 
 # LAB_NOTE_v18.md — First Multi-Domain 3D Proof: Zero-Supervision `M(F)` Transfers to MuJoCo `reacher-hard` Over Unseen Panning Real Photos (`bg_to_ctrl = 0.042`, `Tip R² = 0.931`, `+31.3 pts` MPPI vs. Raw DINO-WM; `64.2%` vs. `65.0%` Gate Near-Miss)
@@ -1999,3 +2018,78 @@ Every physics test in `v1–v17` used 2D PushT. `v18` transfers the exact zero-s
 - **What `v18` genuinely proves:** Our zero-supervision counterfactual-sensitivity pipeline (`M(F)` + Layer-6 DINOv2 + `336px → 12×12` pooling + `w_floor = 1.0` + terminal MPPI) is **not** a 2D PushT fluke. On an articulated 3D MuJoCo robot arm over unseen panning real photos with zero goal-dot leakage, it rejects real photos `24×` (`bg_to_ctrl = 0.0417`), holds `Tip R² = 0.882` and `Joint R² = 0.815` at `h=10`, beats raw DINO-WM by **`+31.26 pts` on 3/3 seeds**, and cuts final joint error from `58.06°` to `27.03°`.
 - **What `v18` does NOT yet prove:** Final-step absolute tip-distance reduction averaged `64.18%` (just under the `65.0%` bar, with `16.4%` SD across 3 seeds), so `v3.0.0` must report Gate 3B as an **honest near-miss (`64.18%` final / `77.78%` peak)** alongside the `20`-goal evaluation noise — not claim a clean `3/3` sweep of all gates.
 - **Measured L4 Timing (for future budgets):** `vit12_l6_uniform` train `170.1s`/seed (`2.8m`), `vit12_l6_cf_train_w1` train `248.5s`/seed (`4.1m`), `H=10` MPPI (`20` goals, `144` tok) `256.2s`/seed (`4.3m`).
+
+---
+
+## [V18B] Source: `results_v18b/LAB_NOTE_v18b.md`
+
+# LAB_NOTE_v18b.md — Zero-Proprioception Latent-Braking MPPI Falsified (`-11.06 pts` on Paired `heldout_fresh_12`), While Undamped `v18` Smashes Fresh 3D MuJoCo Goals (`77.97%` / `19.01°`, 3/3 > 73%!)
+
+**Date:** 2026-12-24  
+**Hardware:** Google Colab **A100 GPU** (zero retraining — reuses frozen `v18_mujoco_cf_seed{0,1,2}.pt` checkpoints & `val_bgs` from `results_v18/`)  
+**Notebook:** [`notebooks/v18b_colab_l4_mujoco_braking.ipynb`](../notebooks/v18b_colab_l4_mujoco_braking.ipynb) *(generator: [`scripts/build_v18b_colab_mujoco_braking.py`](../scripts/build_v18b_colab_mujoco_braking.py))*  
+**Artifacts:** [`results_v18b/colab_v18b_mppi.csv`](colab_v18b_mppi.csv), [`results_v18b/colab_v18b_settling_curves.csv`](colab_v18b_settling_curves.csv), [`results_v18b/colab_v18b_trajectory_strips.png`](colab_v18b_trajectory_strips.png), [`results_v18b/colab_v18b_dashboard.png`](colab_v18b_dashboard.png)  
+**Drive Folder:** `results_v18b` (`14YBIVoKDmNdkjbw1Ag9mlebcchUg6vLa`)
+
+---
+
+## 1. Hypothesis & Pre-Registered Gates
+
+In `v18`, `cf_train_w1_cf_mask_mppi` hit **`77.78%` peak (`5.46 cm`)** tip-distance reduction on 3D MuJoCo `reacher-hard` over unseen panning real photos, yet finished at **`64.18%` (`8.80 cm`, `3.34 cm` overshoot gap)** — missing Gate 3B (`>= 65.0%`) by `0.82 pts`.
+
+`v18B` tested **one single, fixed, zero-proprioception braking fix** (no sweeping, no simulator joint velocities):
+- Terminal CF-masked latent-velocity penalty: `VEL_WEIGHTS_10 = [0, 0, 0, 0, 0, 0, 0, 0.40, 0.80, 1.60]` on `||w_m · (f_h - f_{h-1})||₁`.
+- Terminal torque penalty: `0.05 * mean(a_{7:10}²)`.
+
+**Pre-Registered Gates (Zero Goalpost Moving):**
+- **Gate B1 (Overshoot Reduction):** `overshoot_gap_cm = final - min` shrinks by **`>= 30%`** vs. undamped on `v18_orig_20` (ref `3.34 cm`) **AND** improves vs. undamped on the paired `heldout_fresh_12` suite.
+- **Gate B2 (Held-Out Settling):** `latent_brake` beats `undamped` on `heldout_fresh_12` final `tip_dist_reduction_pct` **AND** reaches **`>= 65.0%`** on `v18_orig_20`.
+
+> **Data-Integrity Audit Note (`v18_orig_20` Checksum Mismatch):** `colab_v18b_mppi.csv` recorded `init_tip_dist_cm = 23.48 cm` for `v18_orig_20` rather than `v18`'s `24.57 cm`, and the captured `ORIG20 G0` strip started at `36.1 cm` on a different photo than `v18`'s `19.5 cm` G0. Therefore **`v18_orig_20` is NOT a strict 1-to-1 paired match with `v18`**, and **the strictly paired, same-session `heldout_fresh_12` suite (`init_tip_dist_cm = 22.70 cm` identical across both arms and all 3 seeds) is treated as the primary scientific test.**
+
+---
+
+## 2. Quantitative Results (`3 Seeds: 0, 1, 2`, Colab A100)
+
+| Suite | Controller | Seed | `mppi_sec` | `init_cm` | `final_cm` | `min_cm` | `gap_cm` | `final_red_%` | `peak_red_%` | `joint_err` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`heldout_fresh_12`** *(paired)* | `cf_train_w1_undamped` | `0` | `64.0` | `22.70` | `6.11` | `3.77` | `2.34` | `73.09%` | `83.39%` | `24.13°` |
+| **`heldout_fresh_12`** *(paired)* | `cf_train_w1_undamped` | `1` | `63.8` | `22.70` | `3.83` | `2.02` | `1.81` | `83.14%` | `91.11%` | `19.61°` |
+| **`heldout_fresh_12`** *(paired)* | `cf_train_w1_undamped` | `2` | `63.7` | `22.70` | `5.06` | `2.85` | `2.21` | `77.69%` | `87.45%` | `13.28°` |
+| **`heldout_fresh_12` Mean ± SD** | **`cf_train_w1_undamped`** | **3** | **`63.8 ± 0.2`** | **`22.70`** | **`5.00 ± 1.14`** | **`2.88 ± 0.88`** | **`2.12 ± 0.28`** | **`77.97% ± 5.03%`** | **`87.32% ± 3.86%`** | **`19.01° ± 5.45°`** |
+| `heldout_fresh_12` *(paired)* | `cf_train_w1_latent_brake` | `0` | `64.1` | `22.70` | `8.63` | `6.01` | `2.63` | `61.97%` | `73.55%` | `33.25°` |
+| `heldout_fresh_12` *(paired)* | `cf_train_w1_latent_brake` | `1` | `63.9` | `22.70` | `7.16` | `5.18` | `1.97` | `68.48%` | `77.17%` | `33.54°` |
+| `heldout_fresh_12` *(paired)* | `cf_train_w1_latent_brake` | `2` | `64.2` | `22.70` | `6.75` | `4.68` | `2.07` | `70.27%` | `79.39%` | `21.41°` |
+| **`heldout_fresh_12` Mean ± SD** | **`cf_train_w1_latent_brake`** | **3** | **`64.1 ± 0.2`** | **`22.70`** | **`7.51 ± 0.99`** | **`5.29 ± 0.67`** | **`2.22 ± 0.36`** | **`66.91% ± 4.37%`** | **`76.70% ± 2.95%`** | **`29.40° ± 6.92°`** |
+| `v18_orig_20` *(unpaired ref*)* | `cf_train_w1_latent_brake` | `0` | `107.0` | `23.48` | `8.61` | `7.25` | `1.37` | `63.31%` | `69.13%` | `32.93°` |
+| `v18_orig_20` *(unpaired ref*)* | `cf_train_w1_latent_brake` | `1` | `107.1` | `23.48` | `10.17` | `8.24` | `1.93` | `56.67%` | `64.91%` | `40.17°` |
+| `v18_orig_20` *(unpaired ref*)* | `cf_train_w1_latent_brake` | `2` | `106.6` | `23.48` | `9.35` | `7.28` | `2.07` | `60.18%` | `69.00%` | `31.85°` |
+| **`v18_orig_20` Mean ± SD** | **`cf_train_w1_latent_brake`** | **3** | **`106.9 ± 0.3`** | **`23.48`** | **`9.38 ± 0.78`** | **`7.59 ± 0.56`** | **`1.79 ± 0.37`** | **`60.05% ± 3.32%`** | **`67.68% ± 2.40%`** | **`34.98° ± 4.52°`** |
+
+*(\*Unpaired note: frozen `v18` `cf_train_w1_undamped` reference was `init = 24.57 cm`, `final = 8.80 cm`, `min = 5.46 cm`, `gap = 3.34 cm`, `final_red = 64.18%`, `peak_red = 77.78%`, `joint_err = 27.03°`.)*
+
+---
+
+## 3. Candid Gate Verdict & Two Major Findings
+
+| Gate | Pre-Registered Bar | Measured Result | Verdict |
+| :--- | :--- | :--- | :---: |
+| **Gate B1 (Overshoot Reduction)** | `ORIG20` drop `>= 30%` **AND** `FRESH12` `Δgap < 0` | `ORIG20`: `3.34 → 1.79 cm` (`-46.4%`, unpaired & only via early stalling!); **`FRESH12`: `2.12 → 2.22 cm` (`+0.10 cm` WORSE!)** | **FAIL ❌** |
+| **Gate B2 (Held-Out Settling)** | `FRESH12` `Δred > 0` **AND** `ORIG20` `>= 65.0%` | **`FRESH12`: `77.97% → 66.91%` (`-11.07 pts` WORSE!)**; `ORIG20`: `60.05%` (`-4.13 pts`) | **FAIL ❌** |
+
+### Why Latent Braking Failed — Clearly Visible in `colab_v18b_dashboard.png`
+1. **Premature stalling ("lazy arrival"):** Because `VEL_WEIGHTS_10 = [0.40, 0.80, 1.60]` penalized *all* latent motion on the last 3 imagined steps (`h = 7..9`), MPPI slowed down **starting at `t=4`** before ever reaching the target pose. On `heldout_fresh_12`, `undamped` plunged cleanly from `22.7 cm → 5.2 cm` by `t=10` and held flat to `5.00 cm` (`t=20`), whereas `latent_brake` flattened out prematurely at `7.0–7.5 cm` and worsened final joint error by **`+10.39°` (`19.01° → 29.40°`)**.
+2. **Lesson:** Unconditional velocity penalties fight pose arrival whenever the arm hasn't reached the goal yet. If braking is ever revisited, it must be **goal-distance-gated** (active *only* once the latent distance is already small), not unconditional.
+
+### Unexpected Silver Lining: Frozen Undamped `v18` Crushes Fresh 3D MuJoCo Goals!
+Even while cleanly falsifying `latent_brake`, the anti-overfitting `heldout_fresh_12` suite delivered the strongest 3D validation result of the entire project:
+- The **frozen, unmodified `v18` `cf_train_w1` model (undamped)** hit **`77.97% ± 5.03%`** final tip-distance reduction (**`3/3` seeds `>= 73%`**: `73.09% / 83.14% / 77.69%`), **`87.32%` peak (`2.88 cm`)**, **`5.00 cm` final**, and **`19.01° ± 5.45°` joint error** on unseen mismatched panning real photos with zero goal-dot leakage!
+- **Visual proof (`colab_v18b_trajectory_strips.png`):** On `FRESH G1`, both controllers lock the arm tightly against the goal pose across completely different stereo/boombox photos (`undamped`: `14.8 → 0.8 cm` at `t=10` → `2.2 cm` at `t=20` vs. `brake`: `3.6 cm`). On `ORIG20 G0 BRAKE`, even a `36.1 cm` initial distance converges straight to **`1.3 cm` at `t=20`**.
+
+---
+
+## 4. Measured Colab A100 Timing (Zero-Retraining MPPI)
+
+- `12` goals × `1` arm (`144` tok, `H=10` MPPI): **`63.9s` (`5.33s`/goal on A100 — `2.40×` faster than L4's `12.81s`/goal)**
+- `20` goals × `1` arm: **`106.9s` (`1.78m`/seed)**
+- Total `v18B` evaluation compute (132 total goals, zero training): **`~9.6 min`** on A100.

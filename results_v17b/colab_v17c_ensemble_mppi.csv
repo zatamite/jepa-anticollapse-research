@@ -1,0 +1,2 @@
+suite,arm,params_M,mppi_eval_sec,init_block_dist,final_block_dist,min_block_dist,block_dist_reduction_pct,init_ori_err_deg,final_ori_err_deg,min_ori_err_deg,ori_err_reduction_pct,mean_ens_cost_std,pass_rot_gate
+rotation_stress_10,looped_2L_x4_ensemble3,5.01,523.9,0.918,0.1348,0.0755,85.31,80.73,31.1,21.91,61.48,0.3834,True
