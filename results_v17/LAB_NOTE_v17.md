@@ -78,3 +78,11 @@ Exact measured wall-clock times recorded on **Local Laptop RTX 5070 Ti (`12.79 G
 - `foveated_two_stream` (`244` tok): **`504s` (`8.4m`) train/seed**, **`525s` (`8.8m`) `H=12` MPPI (25 eps)**
 - `full_24x24_cf_train` (`576` tok): **`1,449s` (`24.2m`) train/seed**, **`1,475s` (`24.6m`) `H=12` MPPI (25 eps)**
 *(vs. Colab A100 measured `v16`: `458s` (`7.6m`) train/seed & `487s` (`8.1m`) `H=12` MPPI for `576` tok — roughly `3.1×` faster than laptop 5070 Ti.)*
+
+---
+
+## 5. Post-Run Seam Audit Addendum (Falsifies the Paste-Seam Hypothesis!)
+
+A follow-up diagnostic ([`scripts/audit_v17_fovea_seam.py`](../scripts/audit_v17_fovea_seam.py) → [`results_v17/colab_v17_seam_audit.csv`](colab_v17_seam_audit.csv), `2m 58s` on RTX 5070 Ti) directly tested Section 3's hypothesis that `foveated_two_stream`'s poor open-loop rotation (`36.05°` MAE, `dth_corr = 0.2535`) was merely a composite paste-seam artifact. Passing `foveated_two_stream`'s raw `12×12` peripheral stream `f_p` straight into `oracle_probe_12` (**zero paste seam**) still produced **`35.25°` `rot_mae_h5` (`39.06° / 30.99° / 35.69°`) and `dth_corr_h5 = 0.2163` (`bori_h5 = 0.5856`, `bpos_h5 = 0.9815`)** — vs. `8.23° / 0.9168` for `periph_12x12_only` (`periph_wrong_box`: `37.83° / 0.1306`).
+
+**Corrected interpretation:** The paste-seam hypothesis is **falsified**. The `0.5 × periph + 1.5 × fovea` training loss genuinely traded away global peripheral orientation fidelity while concentrating `3×` gradient pressure on sharp local fovea contact physics (`76.03% / 19.35°` closed-loop `rotation_stress_10`, beating `full_24x24` on 3/3 seeds at `2.81×` speed). That makes `v17` a cleaner empirical example of task-fitness allocation beating uniform reconstruction accuracy.
