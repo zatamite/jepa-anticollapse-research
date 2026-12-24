@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "From Collapse to Contact Torque and Closed-Loop Reorientation: A Falsification-First Empirical Study of Action-Conditioned Visual JEPA World Models Under Distractors (v1-v16)"
+title: "From Collapse to 3D Articulated Control: Foveated, Weight-Tied Looped, and Distractor-Immune Visual JEPA World Models (v1-v18b)"
 message: "If you use this research, code, or empirical benchmarks, please cite it using the metadata below."
 type: software
 authors:
@@ -9,8 +9,8 @@ repository-code: "https://github.com/zatamite/jepa-anticollapse-research"
 url: "https://github.com/zatamite/jepa-anticollapse-research"
 doi: "10.5281/zenodo.25582815"
 license: MIT
-version: "2.0.0"
-date-released: "2026-12-23"
+version: "3.0.0"
+date-released: "2026-12-24"
 keywords:
   - JEPA
   - world models
@@ -18,23 +18,30 @@ keywords:
   - anti-collapse
   - SIGReg
   - counterfactual action controllability
+  - foveated world models
+  - weight-tied looping
+  - MuJoCo
+  - dm_control
   - PushT
   - visual model predictive control
   - MPPI
-  - CEM
-  - imagination policy
 abstract: >
-  A 20-experiment, falsification-first empirical study (v1-v16) of action-conditioned
-  visual JEPA world models under heavy background drift, unseen natural video backgrounds,
-  and same-color moving decoy distractors. Demonstrates (1) 6.1x background drift
-  elimination in 16D adapters via global-pool removal (PureSoftmaxAdapter + SIGReg),
-  (2) the JEPA Lazy Dynamics Shortcut whereby unsupervised 16D bottlenecks erase
-  rigid-body rotation despite 97-99.4% backbone visibility, (3) zero-supervision
-  Counterfactual Action-Controllability M(F) = Var_a[P(F, a)] achieving 5.21 deg Step-5
-  open-loop torque accuracy (v14), 0.0416 same-color decoy rejection (24x quieter) and
-  +23.60 pts CEM gain over standard DINO-WM under unseen panning ImageNet photos +
-  spinning same-color decoys (v15B, exposing DINOv2 Layer-12 global context bleed and
-  background-floor starvation), and (4) 3/3 pass closed-loop non-convex reorientation via
-  H=12 terminal-weighted MPPI (57.10% orientation error reduction, 34.64 deg final angle,
-  +36.2 pts over greedy H=6 CEM) plus a new 88.73% standard PushT record via
-  imagination-policy warm-started MPPI (v16).
+  A 24-version, falsification-first empirical study (v1-v18b) of action-conditioned
+  visual JEPA world models under heavy background drift, unseen panning natural photos,
+  same-color moving decoy distractors, and 3D articulated robotic control. Builds on
+  v2.0.0's 6.1x drift elimination (v9B-2), zero-supervision Counterfactual Action-
+  Controllability M(F) = Var_a[P(F, a)] (5.21 deg Step-5 torque, v14), 24x same-color
+  decoy rejection and +23.60 pts CEM under unseen panning photos (v15B), and 3/3 pass
+  H=12 terminal MPPI reorientation (v16, 88.73% standard PushT record) with three
+  Phase 3 breakthroughs: (1) Two-Stream Foveated JEPA (v17, 244 vs 576 tokens) setting
+  an all-time PushT rotation_stress_10 record (76.03% / 19.35 deg at 2.81x MPPI speed,
+  with pooled 12x12 running 4.73x faster; seam audit falsifying paste-seam artifacts),
+  (2) Weight-Tied Looping (v17B-D, 1.67M params = 2.58x smaller than 6L) beating untied
+  6L on 3-seed rotation_stress_10 at K=4 (62.06% / 30.63 deg, 3/3 pass vs 58.89% 2/3)
+  and matching speed within 8% at K=3 with 3.3x tighter seed SD (57.18% +/- 5.92%,
+  3/3 pass) while bounding naive adaptive early exit and 3-seed cost averaging, and
+  (3) Multi-Domain 3D MuJoCo dm_control reacher-hard transfer over unseen panning real
+  photos (v18/v18B, 0.0417 bg_to_ctrl ratio, 0.9306 Tip R2 / 0.9049 Joint R2,
+  +31.26 pts MPPI vs raw DINO-WM, honest 64.18% Gate 3B near-miss on v18 vs 77.97% /
+  19.01 deg 3/3 on fresh heldout_fresh_12, and clean falsification of unconditional
+  latent-velocity braking at -11.07 pts).

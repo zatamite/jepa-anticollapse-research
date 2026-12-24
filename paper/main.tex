@@ -1,5 +1,5 @@
-\documentclass[11pt,letterpaper]{article}
-\usepackage[margin=0.85in]{geometry}
+\documentclass[10.5pt,letterpaper]{article}
+\usepackage[margin=0.72in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -14,96 +14,63 @@
   citecolor=blue!60!black
 }
 
-\title{\textbf{From Collapse to Contact Torque and Closed-Loop Reorientation: A Falsification-First Empirical Study of Action-Conditioned Visual JEPA World Models Under Distractors (v1--v16)}}
-\author{Zatam (\texttt{zatamite}) \\ Independent Researcher \\ DOI: \texttt{10.5281/zenodo.25582815} \quad|\quad \texttt{https://github.com/zatamite/jepa-anticollapse-research}}
-\date{December 23, 2026 \quad (Release \texttt{v2.0.0})}
+\title{\textbf{From Collapse to 3D Articulated Control: Foveated, Weight-Tied Looped, and Distractor-Immune Visual JEPA World Models (v1--v18b)}}
+\author{Zatam (\texttt{zatamite}) \\ Independent Research \\ DOI: \texttt{10.5281/zenodo.25582815} \quad|\quad \texttt{https://github.com/zatamite/jepa-anticollapse-research}}
+\date{December 24, 2026 \quad (Release \texttt{v3.0.0})}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Joint-Embedding Predictive Architectures (JEPAs) promise fast, pixel-free imagination for visual planning, yet fail under realistic distractors via four mechanisms: (1) representational collapse or noise inflation, (2) background-drift and natural-video contamination, (3) erasure of low-area degrees of freedom such as rigid-body rotation, and (4) myopic planner failure on non-convex reorientation. Across 20 sequential, pre-registered falsification experiments (\texttt{v1--v16}, 3 seeds each) spanning vector physics, pixel point-mass control, contact-rich rigid-body pushing (PushT via \texttt{pymunk} under synthetic waves, neon corner clutter, unseen panning real \texttt{frgfm/imagenette} photos, and spinning same-color orange decoy blocks), and a local RTX~5070~Ti live-webcam stress test, we establish five empirical results:
-(1) Deleting a single $2{\times}2$ global average-pooling branch from compact 16D adapters (\texttt{PureSoftmaxAdapter} + \texttt{SIGReg} + $\mathcal{L}_{\mathrm{IDM}}$) cuts background drift leak $6.1\times$ ($0.465 \to 0.076\,R^2$) and boosts closed-loop point-mass CEM to $75.7\%$.
-(2) We diagnose the \emph{JEPA Lazy Dynamics Shortcut}: frozen \texttt{I-JEPA} ($5.63^\circ$) and \texttt{DINOv2} ($2.22^\circ$--$2.47^\circ$) resolve T-block rotation, yet every unsupervised 16D bottleneck erases it (${\sim}80^\circ$).
-(3) Dropping the 16D bottleneck for a 6-layer \texttt{AdaLN-ViT} over frozen \texttt{DINOv2} patches and computing zero-supervision \emph{Counterfactual Action-Controllability} $M(F)_{h,w} = \operatorname{Var}_a[P_{\mathrm{spatial}}(F,a)_{h,w}]$ segments controllable objects with zero labels. Bootstrapping $w = 1 + 12\cdot\operatorname{sg}(M_{\mathrm{union}})$ into training (\texttt{CF-Train}) at $24{\times}24$ achieves $5.21^\circ$ Step-5 ($96.5\%$ $\Delta\theta$ corr) and $13.41^\circ$ Step-10 ($90.1\%\,R^2$) open-loop spin accuracy (\texttt{v14}), while 8-epoch mask caching cuts training overhead to $1.294\times$ (\texttt{v15B}) / $2.84\times$ faster (\texttt{v16}).
-(4) Under unseen panning natural photos + two spinning same-color orange decoys (\texttt{v15B}), switching to 2-frame velocity context $(F_{t-1}, F_t)$ and intermediate \texttt{DINOv2} Layer~6 + \texttt{PCA-128} yields $0.0416$ decoy-to-controllable ratio ($24\times$ suppression; $67\times$ on real photos) and $+23.60$ pts CEM gain over standard DINO-WM ($58.05\%$ vs.\ $34.45\%$, 3/3 pass), while exposing \emph{DINOv2 Layer-12 global context bleed} and \emph{background-floor starvation} ($w_{\mathrm{floor}}{=}0.15$).
-(5) Holding the frozen $5.5^\circ$ world model fixed (\texttt{v16}), replacing greedy $H{=}6$ CEM with $H{=}12$ Terminal-Weighted Correlated MPPI (zero cost on steps $1..6$ + state-free orbital arcs) passes 3/3 seeds on \texttt{rotation\_stress\_10} ($57.10\%$ orientation reduction, $34.64^\circ$ final angle, $+36.2$ pts / $-29.2^\circ$ vs.\ greedy CEM), while imagination-policy warm-started MPPI sets a new \texttt{standard\_15} record ($88.73\%$ dist reduction, $30.43^\circ$ final angle).
+Joint-Embedding Predictive Architectures (JEPAs) promise fast, pixel-free imagination for visual planning, yet struggle under realistic distractors with five bottlenecks: (1) collapse or noise inflation, (2) background-drift and natural-video contamination, (3) erasure of low-area rotation, (4) quadratic ViT overhead and myopic planning, and (5) transfer beyond 2D PushT to articulated 3D robotics. Across \textbf{24 sequential, pre-registered falsification versions (\texttt{v1--v18b}, 3 seeds each)}, we establish:
+(1) Deleting a single $2{\times}2$ pooling branch in 16D adapters (\texttt{PureSoftmaxAdapter} + \texttt{SIGReg} + $\mathcal{L}_{\mathrm{IDM}}$) cuts drift leak $6.1\times$ ($0.465 \to 0.076\,R^2$, \texttt{v9B-2}).
+(2) Zero-supervision \emph{Counterfactual Action-Controllability} $M(F)_{h,w} = \operatorname{Var}_a[P_{\mathrm{spatial}}(F,a)_{h,w}]$ (\texttt{v12--v14}) achieves $5.21^\circ$ Step-5 ($96.5\%$ $\Delta\theta$ corr) spin accuracy and suppresses unseen panning natural photos by $67\times$ and spinning same-color orange decoys by $24\times$ ($0.0416$ ratio, $+23.60$ pts CEM vs.\ DINO-WM, \texttt{v15B}), while exposing \emph{DINOv2 Layer-12 global context bleed} and \emph{background-floor starvation}.
+(3) $H{=}12$ terminal-weighted MPPI unlocks 3/3-pass non-convex reorientation ($57.10\%$ / $34.64^\circ$; Policy+MPPI \texttt{standard\_15} record $88.73\%$, \texttt{v16}).
+(4) \textbf{Two-Stream Foveated JEPA} (\texttt{v17}, 244 vs.\ 576 tokens) runs $2.81\times$ faster MPPI and \emph{beats} full $24{\times}24$ on all 3 seeds of \texttt{rotation\_stress\_10} ($76.03\%$ / $19.35^\circ$, new record), while pooled $12{\times}12$ runs $4.73\times$ faster; a seam audit falsifies paste-seam artifacts ($35.25^\circ$ pure $f_p$).
+(5) \textbf{Weight-tied looping} (\texttt{v17B--D}, $1.67$M params $= 2.58\times$ smaller than 6L) beats untied 6L at $K{=}4$ ($62.06\%$, 3/3 pass vs.\ $58.89\%$, 2/3) and matches speed within $8\%$ at $K{=}3$ with $3.3\times$ tighter seed SD ($57.18\% \pm 5.92\%$, 3/3 pass); naive adaptive early exit and 3-seed cost averaging are cleanly bounded.
+(6) On articulated \textbf{3D MuJoCo \texttt{dm\_control} (\texttt{reacher-hard})} over unseen panning real photos (\texttt{v18/v18B}, zero goal-dot leakage), our exact recipe achieves $0.0417$ BG/arm ratio ($24\times$), $0.9306$ Tip $R^2$ / $0.9049$ Joint $R^2$, $+31.26$ pts vs.\ raw DINO-WM ($64.18\%$ honest near-miss on \texttt{v18}; \textbf{$77.97\%$ / $19.01^\circ$, 3/3 $>73\%$ on fresh \texttt{heldout\_fresh\_12}}), while falsifying unconditional latent-velocity braking ($-11.07$ pts).
 \end{abstract}
-
-\section{Introduction and Anti-Cheating Discipline}
-Every experiment in \texttt{v1--v16} enforced five pre-registered rules: (1) frozen-encoder probes only; (2) variance-normalized Rollout NMSE and decoded physical state $R^2$; (3) explicit \texttt{static\_copy\_baseline} anti-cheating control on PushT rotation ($25.9^\circ$--$27.2^\circ$ at $h{=}5$, $46.2^\circ$--$47.8^\circ$ at $h{=}10$); (4) intentionally mismatched goal backgrounds, corner clutter, or unseen natural photos + spinning decoys in every closed-loop planning task; and (5) 3-seed reporting with candid failure logging.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{../results/master_paper_figure.png}
-  \caption{\textbf{Six-Panel Empirical Summary Across 20 Experiments (\texttt{v1--v16}, 3-Seed Means).} \textbf{(A)} $6.1\times$ 16D drift drop via global-pool deletion (\texttt{v9B-2}). \textbf{(B)} Standard-15 PushT visual planning climbing from $8.4\%$ (random) and $60.4\%$ (DINO-WM) to $88.7\%$ (\texttt{v16} Policy+MPPI). \textbf{(C)} Shattering open-loop rotation MAE to $5.21^\circ$ at $h{=}5$ (\texttt{v14}). \textbf{(D)} \texttt{v15B} unseen real photos + same-color spinning decoys ($+23.6$ pts over raw DINO-WM; $0.042$ decoy leak; $w_{\mathrm{floor}}{=}0.15$ starvation trade-off). \textbf{(E)} \texttt{v16} 4-way closed-loop rotation planner showdown (\texttt{mppi\_h12\_terminal} 3/3 pass: $57.1\%$ reduction / $34.6^\circ$). \textbf{(F)} Stage-0 DINOv2 global context bleed audit across layers 2--12.}
+  \caption{\textbf{Six-Panel Empirical Summary (\texttt{v1--v18b}, 3-Seed Means).} \textbf{(A)} $6.1\times$ 16D drift drop (\texttt{v9B-2}). \textbf{(B)} Open-loop torque MAE (\texttt{v13$\to$v14$\to$v17} $12{\times}12$). \textbf{(C)} \texttt{v15B} unseen real photos + same-color decoys ($+23.6$ pts). \textbf{(D)} \texttt{v17} Two-Stream Foveated JEPA ($76.0\%$ at $2.81\times$ speed). \textbf{(E)} \texttt{v17B/D} weight-tied looping ($2.58\times$ smaller, 3/3 pass at $K{=}3,4$). \textbf{(F)} \texttt{v18/v18B} 3D MuJoCo \texttt{reacher-hard} over unseen panning real photos ($78.0\%$ fresh-12 undamped; unconditional braking falsified).}
   \label{fig:master}
 \end{figure}
 
-\section{Falsification Arc (\texttt{v1--v14}): Collapse, Drift, and the Lazy Dynamics Shortcut}
-Across synthetic vector worlds (\texttt{v1--v5}), pixel point-mass physics (\texttt{v6--v9A}), contact-rich PushT (\texttt{v9B--v14}), and local RTX~5070~Ti webcam stress (\texttt{v9C}), ten candidate designs were falsified: active Jacobian hinges (\texttt{v1}), inert \texttt{rank\_floor} (\texttt{v2}), symmetric \texttt{factored\_ortho} ($0/3$ via the 1-step predictability trap, \texttt{v3}), scratch ViT/mean-pooled \texttt{I-JEPA} (\texttt{v6}), and dense raw/high-pass patch decoders (\texttt{v11}, $0/3$, $6.5$--$8.2\times$ drift explosion). Preserving the $16{\times}16$ spatial grid (\texttt{v7--v8}) enabled \texttt{sigreg\_1step} ($3/3$ pass; $75.7\%$ point-mass CEM in \texttt{v9A}), and deleting $2{\times}2$ global pooling (\texttt{v9B-2}) cut PushT drift $6.1\times$ ($0.4646 \to 0.0756$) and boosted webcam Motion/Flicker SNR $2.69\times$ ($4.86$ vs.\ $1.81$ @ $125\text{ FPS}$, \texttt{v9C}). Dropping the 16D bottleneck entirely (\texttt{v12--v14}) and computing zero-supervision Counterfactual Action-Controllability
-\begin{equation}
-  M(F)_{h,w} = \frac{\operatorname{Var}_{a \in \mathcal{A}}\!\left[P_{\mathrm{spatial}}(F, a)_{h,w}\right]}{\max_{h',w'} \operatorname{Var}_{a \in \mathcal{A}}\!\left[P_{\mathrm{spatial}}(F, a)_{h',w'}\right]} \in [0, 1]
-\end{equation}
-with self-bootstrapped \texttt{CF-Train} ($w = 1 + 12\cdot\operatorname{sg}(M_{\mathrm{union}})$) on $24{\times}24$ \texttt{DINOv2} shattered open-loop rotation on 9/9 runs ($5.21^\circ$ Step-5 MAE, $96.5\%$ $\Delta\theta$ corr; $13.41^\circ$ Step-10 MAE, $90.1\%\,R^2$; $83.39\%$ CEM).
+\section{Phase 1--2 Foundations (\texttt{v1--v16})}
+Across synthetic vector worlds (\texttt{v1--v5}), pixel point-mass physics (\texttt{v6--v9A}), PushT (\texttt{v9B--v16}), and local RTX~5070~Ti webcam stress (\texttt{v9C}), every experiment enforced frozen-encoder probes, variance-normalized metrics, explicit \texttt{static\_copy\_baseline} controls, mismatched-clutter/unseen-photo goals, and 3-seed pre-registered gates. Core results include \texttt{PureSoftmaxAdapter} drift elimination ($0.465 \to 0.076\,R^2$, \texttt{v9B-2}), exposing the \emph{Lazy Dynamics Shortcut} (\texttt{v10--v11}), zero-supervision Counterfactual Action-Controllability $M(F)$ + \texttt{CF-Train} ($5.21^\circ$ $h{=}5$ MAE, \texttt{v14}), 2-frame Layer-6 \texttt{DINOv2} real-video decoy rejection ($0.0416$ ratio, $+23.60$ pts CEM, \texttt{v15B}), and $H{=}12$ terminal MPPI reorientation ($57.10\%$ / $34.64^\circ$, 3/3 pass; Policy+MPPI $88.73\%$ \texttt{standard\_15} record, \texttt{v16}).
 
-\section{Real Panning Video + Same-Color Decoys (\texttt{v15--v15B})}
-In \texttt{v15}, overlaying PushT onto panning natural photos (\texttt{frgfm/imagenette 320px}) plus two independently moving, spinning, same-color orange decoy blocks confirmed $M(F)$ decoy rejection ($0.145 \le 0.20$, 3/3 pass), but 1-frame \texttt{DINOv2} Layer~12 failed rotation ($80.5^\circ$) and mismatched-photo CEM ($+5.9$ pts). \texttt{v15B} diagnosed and fixed both causes using 2-frame velocity context $(F_{t-1}, F_t)$, intermediate \texttt{DINOv2} Layer~6 + \texttt{PCA-128}, 400 train / 60 unseen val scenes, and 8-epoch cached masks (Table~\ref{tab:v15b}, Figure~\ref{fig:decoys}):
-(1) Stage-0 cross-photo probing directly proved deep ViT context bleed (Layer~2: $0.776$, Layer~4: $0.758$, Layer~6: $0.667$, Layer~10: $0.598$);
-(2) \texttt{vit24\_l6\_uniform} + test-time $M(F)$ suppressed same-color spinning decoys by $24\times$ ($0.0416$) and real photos by $67\times$ ($0.0149$), beating standard DINO-WM by $+23.60$ pts ($58.05\%$ vs.\ $34.45\%$, 3/3 pass) at $1.00\times$ training cost;
-(3) \texttt{vit24\_l6\_cf\_train} passed speed ($1.294\times \le 1.35\times$) and beat \texttt{static\_copy\_baseline} 3/3 on MAE across all 10 horizons ($18.1^\circ$ vs.\ $27.2^\circ$ at $h{=}5$; $41.1^\circ$ vs.\ $46.2^\circ$ at $h{=}10$; candid partial miss on $\Delta\theta$ corr $0.555 < 0.80$), while exposing \textbf{Background-Floor Starvation}: starving off-object patches to $w_{\mathrm{floor}}{=}0.15$ raised rollout NMSE and poisoned empty goal-location scoring in CEM ($39.63\%$ vs.\ $58.05\%$).
+\section{Two-Stream Foveated JEPA (\texttt{v17} + Seam Audit)}
+Pairing a $2{\times}2$-pooled $336\text{px} \to 12{\times}12$ peripheral stream ($144$ tokens) with a $10{\times}10$ native-$24{\times}24$ fovea steered by zero-supervision $M_{\mathrm{periph}}$ ($244$ total tokens vs.\ $576$) cuts self-attention ops $5.5\times$. On the exact \texttt{v14/v16} PushT+Clutter benchmark (3 seeds, RTX~5070~Ti), \texttt{foveated\_two\_stream} trained $2.87\times$ faster ($504\text{s}$ vs.\ $1{,}449\text{s}$), planned $2.81\times$ faster ($525\text{s}$ vs.\ $1{,}475\text{s}$), and \emph{beat} \texttt{full\_24x24\_cf\_train} on all 3 seeds of \texttt{rotation\_stress\_10} (\textbf{$76.03\%$ / $19.35^\circ$} vs.\ $66.34\%$ / $27.17^\circ$). Pooled $12{\times}12$ alone ran $4.73\times$ faster ($8.23^\circ$ $h{=}5$, 3/3 pass). A post-run seam audit falsified our paste-seam guess: decoding raw $12{\times}12$ $f_p$ directly still gave $35.25^\circ$ ($r{=}0.216$), confirming the $0.5\,L_{\mathrm{periph}} + 1.5\,L_{\mathrm{fovea}}$ loss prioritized local contact physics over global peripheral orientation.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.95\linewidth]{../results_v15b/colab_v15b_decoy_masks.png}
-  \caption{\textbf{Zero-Supervision Decoy Rejection Under Unseen Real Natural Photos (\texttt{v15B}).} Top: held-out PushT frames over unseen panning \texttt{imagenette} photos with two spinning same-color orange decoy blocks (marked \texttt{X}). Bottom: $M(F)$ locks strictly onto the controllable pusher and T-block while suppressing decoys by $24\times$ ($0.0416$) and real photos by $67\times$ ($0.0149$).}
-  \label{fig:decoys}
+  \includegraphics[width=0.92\linewidth]{../results_v17/colab_v17_fovea_tracking.png}
+  \caption{\textbf{Zero-Supervision Fovea Tracking (\texttt{v17}).} $M_{\mathrm{periph}}$ dynamically aims the $10{\times}10$ high-resolution fovea over the pusher and T-block across held-out episodes while ignoring all four flickering neon corner distractors.}
+  \label{fig:fovea}
 \end{figure}
 
-\begin{table}[h]
-\centering
-\small
-\caption{\textbf{\texttt{v15B} Unseen Real Panning Video + Same-Color Decoys (3-Seed Means, A100).}}
-\label{tab:v15b}
-\begin{tabular}{lccccccc}
-\toprule
-\textbf{Arm / Controller} & \textbf{Speed} & \textbf{BPos $h{=}5$} & \textbf{Rot $h{=}5$} & \textbf{Rot $h{=}10$} & \textbf{Decoy/Ctrl} & \textbf{BG/Ctrl} & \textbf{Adv. CEM \%} \\
-\midrule
-\texttt{std\_dinowm\_raw\_patch} & $1.00\times$ & 0.9627 & $25.50^\circ$ & $57.52^\circ$ & --- & --- & 34.45\% \\
-\textbf{\texttt{vit24\_l6\_uniform + M(F)}} & \textbf{$1.00\times$} & 0.9627 & $25.50^\circ$ & $57.52^\circ$ & \textbf{0.0416} & \textbf{0.0149} & \textbf{58.05\% (+23.6)} \\
-\texttt{vit24\_l6\_cf\_train} ($0.15$ floor) & $1.294\times$ & \textbf{0.9674} & \textbf{$18.10^\circ$} & \textbf{$41.05^\circ$} & 0.0759 & 0.0205 & 39.63\% (+5.2) \\
-\bottomrule
-\end{tabular}
-\end{table}
+\section{Weight-Tied Looping \& Adaptive-Exit Boundaries (\texttt{v17B--D})}
+On $12{\times}12$ pooled grids ($144$ tokens, 3 seeds), looping a weight-tied 2-layer \texttt{AdaLN-ViT} core ($1.670$M params, $2.58\times$ smaller than $4.316$M \texttt{untied\_6L}) with sigmoid-gated $h_0$ reinjection and deep supervision yields a clean depth ladder on \texttt{rotation\_stress\_10}: \texttt{adaptive\_exit} ($\sim2.34$ loops) scored $49.70\% \pm 22.19\%$ (1/3 pass, despite ranking \#1 on \texttt{standard\_15} at $86.97\%$ and saving $31.1\%$ time); fixed \textbf{$K{=}3$} ($134.5\text{s}$, within $8\%$ of 6L's $124.3\text{s}$) scored \textbf{$57.18\% \pm 5.92\%$ (3/3 pass, $3.3\times$ tighter seed SD)}; fixed \textbf{$K{=}4$} ($166.4\text{s}$) beat 6L at \textbf{$62.06\% \pm 17.22\%$ ($30.63^\circ$, 3/3 pass vs.\ $58.89\%$, 2/3)}. Naive 3-seed cost averaging (\texttt{v17C}, $5.01$M, $523.9\text{s}$) matched $K{=}4$ ($61.48\%$, median $14.95^\circ$, 2 outliers) at $3.15\times$ latency.
 
-\section{Closed-Loop Non-Convex Reorientation Showdown (\texttt{v16})}
-Using 8-epoch cached masks with the full $w_{\mathrm{floor}}{=}1.0$ background anchor (\texttt{v16}) reproduced \texttt{v14}'s $5.52^\circ$ Step-5 / $14.99^\circ$ Step-10 physics ($0.9466$ $\Delta\theta$ corr, 3/3 pass) $2.84\times$ faster ($457.7\text{s}$/seed). Freezing the world model and comparing four zero-state-supervision planners (Table~\ref{tab:v16}, Figure~\ref{fig:strips}) decisively proved the planner bottleneck: \texttt{mppi\_h12\_terminal} ($H{=}12$, zero cost on $h{=}1..6$, AR(1) correlated trajectories, 32 state-free orbital arcs) passed all gates on 3/3 seeds ($57.10\%$ orientation error reduction, $34.64^\circ$ final angle, $+36.2$ pts and $-29.2^\circ$ better than greedy $H{=}6$ CEM), while \texttt{imagination\_policy\_mppi} (warm-started by a visual policy trained via unlabeled hindsight + $H{=}8$ differentiable frozen-WM rollouts) achieved a new all-time \texttt{standard\_15} record ($88.73\%$ dist reduction, $30.43^\circ$ final angle).
+\section{3D MuJoCo Transfer \& Latent-Braking Falsification (\texttt{v18/v18B})}
+We transferred the exact recipe (2-frame \texttt{SpatialViTWM2Frame}, Layer-6 \texttt{DINOv2}, $336\text{px} \to 12{\times}12$, \texttt{PCA-96}, $w_{\mathrm{floor}}{=}1.0$, $H{=}10$ terminal MPPI) onto articulated 3D \texttt{dm\_control} \texttt{reacher-hard} composited over unseen panning \texttt{frgfm/imagenette} photos with target dot alpha $=0.0$ (zero goal leakage). On \texttt{v18} (L4, 3 seeds): Gate~1 passed 3/3 ($0.0417$ BG/arm ratio, $24\times$ rejection); Gate~2 passed 3/3 ($0.9306$ Tip $R^2$ / $0.9049$ Joint $R^2$, $+9.89$ pts $h{=}10$ over uniform); Gate~3A passed 3/3 ($+31.26$ pts vs.\ raw DINO-WM, halving joint error $58.06^\circ \to 27.03^\circ$); Gate~3B was an honest near-miss ($64.18\%$ final vs.\ $65.0\%$, $77.78\%$ peak).
 
-\begin{table}[h]
-\centering
-\small
-\caption{\textbf{\texttt{v16} 4-Way Closed-Loop Planner Showdown on Identical Frozen $5.5^\circ$ World Model (3 Seeds).}}
-\label{tab:v16}
-\begin{tabular}{lcccccc}
-\toprule
-\textbf{Controller} & \textbf{Rot Red \%} & \textbf{Rot Final} & \textbf{Rot Dist \%} & \textbf{Std-15 Dist \%} & \textbf{Std-15 Ori} & \textbf{Gates} \\
-\midrule
-\texttt{cem\_h6\_greedy} (\texttt{v14} baseline) & 20.90\% & $63.86^\circ$ & 67.72\% & 83.04\% & $53.87^\circ$ & 0/3 FAIL \\
-\textbf{\texttt{mppi\_h12\_terminal}} & \textbf{57.10\%} & \textbf{$34.64^\circ$} & \textbf{82.96\%} & 83.20\% & $38.65^\circ$ & \textbf{3/3 PASS} \\
-\texttt{imagination\_policy\_only} ($30\times$ faster) & 42.16\% & $46.69^\circ$ & 24.96\% & 71.23\% & $50.19^\circ$ & Diag. \\
-\textbf{\texttt{imagination\_policy\_mppi}} & 44.08\% & $45.15^\circ$ & 77.82\% & \textbf{88.73\%} & \textbf{$30.43^\circ$} & Std Record \\
-\bottomrule
-\end{tabular}
-\end{table}
+In \texttt{v18B} (A100, zero retraining), unconditional terminal latent-velocity braking failed both gates on the paired \texttt{heldout\_fresh\_12} suite ($77.97\% \to 66.91\%$, $-11.07$ pts, $+10.39^\circ$ joint error via premature stalling; \texttt{v18\_orig\_20} logged $23.48$ vs.\ $24.57\text{ cm}$ and is flagged unpaired). Crucially, unmodified undamped \texttt{v18} achieved \textbf{$77.97\% \pm 5.03\%$ ($19.01^\circ$ joint err, 3/3 $>73\%$)} on fresh held-out 3D goals.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.96\linewidth]{../results_v16/colab_v16_reorientation_strips.png}
-  \caption{\textbf{Closed-Loop Visual Reorientation Proof (\texttt{v16}, Rotation-Stress Tasks 0 \& 1, Seed 0).} Greedy $H{=}6$ CEM stalls at $71^\circ$ and rotates Task~1 the wrong way to $91^\circ$; \texttt{mppi\_h12\_terminal} and \texttt{imagination\_policy\_mppi} smoothly orbit around the T-block under mismatched clutter and lock onto $3^\circ$--$10^\circ$ goal alignment.}
-  \label{fig:strips}
+  \includegraphics[width=0.92\linewidth]{../results_v18/colab_v18_mujoco_masks.png}
+  \caption{\textbf{Zero-Supervision 3D MuJoCo Arm Isolation Over Unseen Real Photos (\texttt{v18}).} $M(F)$ suppresses complex panning stereo/boombox photos (including matching orange speaker trim) by $24\times$ ($0.0417$) and focuses on the distal controllable arm.}
+  \label{fig:mujoco}
 \end{figure}
 
-\section{Discussion, Limitations, and Future Avenues}
-Our 20-experiment arc points beyond anti-collapse regularization toward four foundational JEPA research avenues: (1) intrinsic causal controllability ($M(F)$) to separate controllable agency from predictable clutter; (2) pairing Latent Action Models (\texttt{LAM}) with $\operatorname{Var}_{z_a}[P(F, z_a)]$ to extend $M(F)$ to passive internet video; (3) \textbf{Two-Stream Foveated JEPA} combining a cheap peripheral stream (preventing \texttt{v15B}'s goal-zone amnesia and tracking uncontrollable looming hazards) with a dynamic high-res fovea aimed by $M(F)$; and (4) background-invariant learned goal energy heads $E(F_{\mathrm{imagined}}, F_{\mathrm{goal}})$ over mid-layer (\texttt{L4--L6}) encoders. Remaining limitations include partial real-video rotation correlation (\texttt{v15B} $0.555 < 0.80$), reliance on frozen pretrained \texttt{DINOv2}, fixed-camera $M(F)$ without ego-motion compensation, and 2D PushT domain scope.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../results_v18b/colab_v18b_dashboard.png}
+  \caption{\textbf{\texttt{v18B} Settling Curves \& Unconditional Latent-Braking Falsification (A100, 3 Seeds).} On paired \texttt{heldout\_fresh\_12}, undamped \texttt{v18} settles to $5.00\text{ cm}$ ($77.97\%$, 3/3 $>73\%$), while unconditional braking stalls early at $7.51\text{ cm}$ ($66.91\%$).}
+  \label{fig:v18b}
+\end{figure}
 
 \end{document}

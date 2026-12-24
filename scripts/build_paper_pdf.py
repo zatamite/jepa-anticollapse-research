@@ -1,4 +1,4 @@
-"""Render a clean, publication-grade v2.0.0 PDF paper (v1-v16) via headless Chrome."""
+"""Render publication-grade v3.0.0 PDF paper (v1-v18b, 24 versions) via headless Chrome."""
 
 import base64
 import subprocess
@@ -12,46 +12,47 @@ def img_to_data_uri(path: str) -> str:
 
 def main():
     fig1_uri = img_to_data_uri("results/master_paper_figure.png")
-    fig2_uri = img_to_data_uri("results_v15b/colab_v15b_decoy_masks.png")
-    fig3_uri = img_to_data_uri("results_v16/colab_v16_reorientation_strips.png")
+    fig2_uri = img_to_data_uri("results_v17/colab_v17_fovea_tracking.png")
+    fig3_uri = img_to_data_uri("results_v18/colab_v18_mujoco_masks.png")
+    fig4_uri = img_to_data_uri("results_v18b/colab_v18b_dashboard.png")
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>From Collapse to Contact Torque and Closed-Loop Reorientation (v1–v16, Release v2.0.0)</title>
+<title>From Collapse to 3D Articulated Control (v1–v18b, Release v3.0.0)</title>
 <style>
   @page {{
     size: letter;
-    margin: 0.50in 0.66in 0.52in 0.66in;
+    margin: 0.35in 0.54in 0.35in 0.54in;
   }}
   body {{
     font-family: "Georgia", "Cambria", "Times New Roman", serif;
     color: #111827;
-    font-size: 9.2pt;
-    line-height: 1.38;
+    font-size: 8.65pt;
+    line-height: 1.32;
     margin: 0;
   }}
   header {{
     text-align: center;
     border-bottom: 1.5px solid #1f2937;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
   }}
   h1 {{
-    font-size: 15.2pt;
+    font-size: 14.6pt;
     line-height: 1.22;
-    margin: 0 0 7px 0;
+    margin: 0 0 6px 0;
     color: #0f172a;
   }}
   .meta {{
-    font-size: 8.9pt;
+    font-size: 8.6pt;
     color: #374151;
-    line-height: 1.4;
+    line-height: 1.38;
   }}
   .meta code {{
     font-family: "Consolas", "Courier New", monospace;
-    font-size: 8.3pt;
+    font-size: 8.0pt;
     color: #1d4ed8;
     background: transparent;
     padding: 0;
@@ -59,56 +60,56 @@ def main():
   .abstract {{
     background: #f8fafc;
     border-left: 3px solid #264653;
-    padding: 9px 13px;
-    margin: 10px 0 13px 0;
-    font-size: 8.95pt;
+    padding: 8px 12px;
+    margin: 8px 0 10px 0;
+    font-size: 8.65pt;
   }}
   .abstract strong.title {{
     display: block;
-    font-size: 9.3pt;
+    font-size: 8.9pt;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: #264653;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }}
   h2 {{
-    font-size: 11.4pt;
+    font-size: 11.0pt;
     color: #0f172a;
     border-bottom: 1px solid #cbd5e1;
-    padding-bottom: 2.5px;
-    margin: 13px 0 7px 0;
+    padding-bottom: 2px;
+    margin: 11px 0 6px 0;
     page-break-after: avoid;
   }}
   h3 {{
-    font-size: 9.9pt;
+    font-size: 9.5pt;
     color: #1e3a5f;
-    margin: 9px 0 4px 0;
+    margin: 8px 0 3px 0;
     page-break-after: avoid;
   }}
   p {{
-    margin: 0 0 6px 0;
+    margin: 0 0 5px 0;
     text-align: justify;
   }}
-  ul, ol {{
-    margin: 3px 0 8px 0;
-    padding-left: 19px;
+  ul {{
+    margin: 3px 0 7px 0;
+    padding-left: 18px;
   }}
   li {{
-    margin-bottom: 3px;
+    margin-bottom: 2.5px;
     text-align: justify;
   }}
   .eq {{
     text-align: center;
     font-family: "Cambria Math", "Georgia", serif;
-    font-size: 9.9pt;
+    font-size: 9.5pt;
     background: #f8fafc;
-    padding: 6px 10px;
-    margin: 7px 0;
+    padding: 5px 10px;
+    margin: 6px 0;
     border-radius: 4px;
     break-inside: avoid;
   }}
   figure {{
-    margin: 10px 0;
+    margin: 5px 0;
     text-align: center;
     break-inside: avoid;
   }}
@@ -118,22 +119,30 @@ def main():
     border: 1px solid #e2e8f0;
     border-radius: 3px;
   }}
-  figure.tall img {{
-    max-height: 2.65in;
+  figure.hero img {{
+    max-height: 4.10in;
+    width: auto;
+  }}
+  figure.mid img {{
+    max-height: 1.90in;
+    width: auto;
+  }}
+  figure.compact img {{
+    max-height: 1.78in;
     width: auto;
   }}
   figcaption {{
-    font-size: 8.2pt;
+    font-size: 7.95pt;
     color: #334155;
     text-align: justify;
-    margin-top: 4px;
-    line-height: 1.33;
+    margin-top: 3px;
+    line-height: 1.30;
   }}
   table {{
     width: 100%;
     border-collapse: collapse;
-    margin: 8px 0 11px 0;
-    font-size: 8.0pt;
+    margin: 6px 0 9px 0;
+    font-size: 7.75pt;
     break-inside: avoid;
   }}
   th {{
@@ -141,7 +150,7 @@ def main():
     color: #ffffff;
     font-weight: 600;
     text-align: left;
-    padding: 4.5px 5.5px;
+    padding: 4px 5px;
     border-bottom: 1.5px solid #0f172a;
   }}
   th code {{
@@ -150,7 +159,7 @@ def main():
     padding: 0;
   }}
   td {{
-    padding: 3.8px 5.5px;
+    padding: 3.2px 5px;
     border-bottom: 1px solid #e2e8f0;
     vertical-align: top;
   }}
@@ -168,19 +177,19 @@ def main():
   }}
   code {{
     font-family: "Consolas", "Courier New", monospace;
-    font-size: 8.1pt;
+    font-size: 7.75pt;
     background: #f1f5f9;
-    padding: 0.5px 2.8px;
+    padding: 0.4px 2.4px;
     border-radius: 2px;
   }}
   .page-break {{
     page-break-before: always;
   }}
   .footer-note {{
-    margin-top: 7px;
+    margin-top: 8px;
     padding-top: 5px;
     border-top: 1px solid #cbd5e1;
-    font-size: 7.8pt;
+    font-size: 7.6pt;
     color: #475569;
   }}
 </style>
@@ -188,136 +197,170 @@ def main():
 <body>
 
 <header>
-  <h1>From Collapse to Contact Torque and Closed-Loop Reorientation: A Falsification-First Empirical Study of Action-Conditioned Visual JEPA World Models Under Distractors (v1–v16)</h1>
+  <h1>From Collapse to 3D Articulated Control: Foveated, Weight-Tied Looped, and Distractor-Immune Visual JEPA World Models (v1–v18b)</h1>
   <div class="meta">
-    <strong>Zatam</strong> (<code>zatamite</code>) &middot; Independent Research &middot; December 23, 2026 &middot; <strong>Release v2.0.0</strong><br>
+    <strong>Zatam</strong> (<code>zatamite</code>) &middot; Independent Research &middot; December 24, 2026 &middot; <strong>Release v3.0.0</strong><br>
     DOI: <code>https://doi.org/10.5281/zenodo.25582815</code> &nbsp;|&nbsp; Code &amp; Raw 3-Seed CSVs: <code>https://github.com/zatamite/jepa-anticollapse-research</code>
   </div>
 </header>
 
 <div class="abstract">
   <strong class="title">Abstract</strong>
-  Joint-Embedding Predictive Architectures (JEPAs) promise fast, pixel-free imagination for visual planning, yet struggle under realistic distractors with four failure modes: (1) representational collapse or noise inflation, (2) background-drift and real-video contamination, (3) erasure of low-area degrees of freedom such as rigid-body rotation, and (4) myopic planner failure on non-convex reorientation. Through <strong>20 sequential, pre-registered falsification experiments (<code>v1–v16</code>, 3 random seeds each)</strong> spanning vector physics, pixel point-mass control, contact-rich rigid-body pushing (<strong>PushT</strong> via <code>pymunk</code> under drifting waves, flickering neon clutter, <strong>unseen panning real <code>frgfm/imagenette</code> photos, and two spinning same-color orange decoy blocks</strong>), and a local RTX 5070 Ti live-webcam stress test, we isolate five core empirical findings:
-  <strong>(1)</strong> In compact 16D adapters, deleting a single 2&times;2 global pooling branch (<code>PureSoftmaxAdapter</code> + <code>SIGReg</code> + <code>L<sub>idm</sub></code>) cuts background drift leak <strong>6.1&times;</strong> (<code>0.465 &rarr; 0.076</code> R&sup2;) and boosts point-mass CEM to <strong>75.7%</strong>.
-  <strong>(2)</strong> We expose the <em>JEPA Lazy Dynamics Shortcut</em>: frozen <code>I-JEPA</code> (<code>5.63&deg;</code>) and <code>DINOv2</code> (<code>2.22&deg;–2.47&deg;</code>) resolve T-block rotation, yet every unsupervised 16D bottleneck erases it (<code>~80&deg;</code>).
-  <strong>(3)</strong> Dropping the 16D bottleneck for a 6-layer <code>AdaLN-ViT</code> over frozen <code>DINOv2</code> patches and probing zero-supervision <em>Counterfactual Action-Controllability</em> <code>M(F) = Var<sub>a</sub>[P<sub>spatial</sub>(F, a)]</code> segments controllable objects automatically; self-bootstrapped <code>CF-Train</code> (<code>w = 1 + 12 &middot; sg(M<sub>union</sub>)</code>) at 24&times;24 shatters open-loop spin error to <strong>5.21&deg;</strong> at <em>h</em>=5 (<strong>96.5%</strong> &Delta;&theta; corr) and <strong>13.41&deg;</strong> at <em>h</em>=10 (<strong>90.1%</strong> R&sup2;), while 8-epoch mask caching cuts overhead to <strong>1.294&times;</strong> (<code>v15B</code>) / <strong>2.84&times;</strong> faster (<code>v16</code>).
-  <strong>(4)</strong> Under unseen panning real photos + two spinning same-color orange decoys (<code>v15B</code>), 2-frame velocity context <code>(F<sub>t-1</sub>, F<sub>t</sub>)</code> + intermediate <code>DINOv2</code> Layer 6 + <code>PCA-128</code> achieves <strong>0.0416 decoy-to-controllable ratio (24&times; suppression; 67&times; on real photos)</strong> and beats standard DINO-WM by <strong>+23.60 percentage points</strong> in CEM (<strong>58.05% vs 34.45%</strong>, 3/3 pass), while exposing <em>DINOv2 Layer-12 global context bleed</em> and <em>background-floor starvation</em> (<code>w<sub>floor</sub>=0.15</code>).
-  <strong>(5)</strong> Holding the frozen 5.5&deg; world model fixed (<code>v16</code>), replacing greedy <em>H</em>=6 CEM with <strong><em>H</em>=12 Terminal-Weighted Correlated MPPI</strong> (zero cost on steps 1–6 + orbital arcs) passes <strong>3/3 seeds</strong> on <code>rotation_stress_10</code> (<strong>57.10%</strong> orientation reduction, <strong>34.64&deg;</strong> final error, <strong>+36.2 pts / -29.2&deg;</strong> vs greedy CEM), while <code>imagination_policy_mppi</code> sets a new <code>standard_15</code> record (<strong>88.73%</strong> dist red., <strong>30.43&deg;</strong> ori).
+  Joint-Embedding Predictive Architectures (JEPAs) promise fast, pixel-free imagination for visual planning, yet struggle under realistic distractors with five bottlenecks: (1) representational collapse or noise inflation, (2) background-drift and natural-video contamination, (3) erasure of low-area rotation, (4) quadratic ViT overhead and myopic planning, and (5) transfer beyond 2D PushT to articulated 3D robotics. Through <strong>24 sequential, pre-registered falsification versions (<code>v1–v18b</code>, 3 random seeds each)</strong> spanning vector physics, pixel point-mass control, contact-rich PushT (under drifting waves, neon clutter, <strong>unseen panning real <code>frgfm/imagenette</code> photos, and spinning same-color orange decoys</strong>), a local RTX 5070 Ti webcam stress test, and <strong>articulated 3D MuJoCo <code>dm_control</code> (<code>reacher-hard</code>) over unseen panning real photos</strong>, we establish eight empirical results:
+  <strong>(1)</strong> Deleting one 2&times;2 pooling branch in 16D adapters (<code>PureSoftmaxAdapter</code> + <code>SIGReg</code> + <code>L<sub>idm</sub></code>) cuts drift leak <strong>6.1&times;</strong> (<code>0.465 &rarr; 0.076</code> R&sup2;, <code>v9B-2</code>).
+  <strong>(2)</strong> Frozen <code>I-JEPA</code> (<code>5.63&deg;</code>) and <code>DINOv2</code> (<code>2.22&deg;–2.47&deg;</code>) encode rotation, yet every 16D bottleneck erases it (<em>Lazy Dynamics Shortcut</em>, <code>v10–v11</code>).
+  <strong>(3)</strong> Zero-supervision <em>Counterfactual Action-Controllability</em> <code>M(F) = Var<sub>a</sub>[P<sub>spatial</sub>(F, a)]</code> + <code>CF-Train</code> achieves <strong>5.21&deg;</strong> Step-5 (<code>96.5%</code> &Delta;&theta; corr) spin error (<code>v14</code>) and <strong>24&times;</strong> same-color decoy rejection (<code>0.0416</code>, <strong>+23.60 pts</strong> CEM vs DINO-WM, <code>v15B</code>), exposing <em>DINOv2 Layer-12 context bleed</em> and <em>background-floor starvation</em>.
+  <strong>(4)</strong> <em>H</em>=12 terminal MPPI unlocks 3/3-pass reorientation (<strong>57.10% / 34.64&deg;</strong>; Policy+MPPI <strong>88.73%</strong> <code>standard_15</code> record, <code>v16</code>).
+  <strong>(5)</strong> <strong>Two-Stream Foveated JEPA</strong> (<code>v17</code>, 244 vs 576 tokens) runs <strong>2.81&times;</strong> faster MPPI and <em>beats</em> full 24&times;24 on all 3 seeds of <code>rotation_stress_10</code> (<strong>76.03% / 19.35&deg;</strong>, new record!), while pooled 12&times;12 runs <strong>4.73&times;</strong> faster; a seam audit falsifies paste-seam artifacts (<code>35.25&deg;</code> pure <code>f<sub>p</sub></code>).
+  <strong>(6)</strong> <strong>Weight-tied looping</strong> (<code>v17B–D</code>, <strong>1.67M params = 2.58&times; smaller than 6L</strong>) beats untied 6L at <em>K</em>=4 (<strong>62.06% / 30.63&deg;</strong>, 3/3 pass vs 58.89% 2/3) and matches speed within 8% at <em>K</em>=3 with <strong>3.3&times; tighter seed SD</strong> (<strong>57.18% &plusmn; 5.92%</strong>, 3/3 pass), while bounding naive early exit and 3-seed cost averaging.
+  <strong>(7)</strong> On <strong>3D MuJoCo <code>reacher-hard</code></strong> over unseen panning real photos (zero target-dot leakage, <code>v18/v18B</code>), our exact recipe achieves <strong>0.0417 BG/arm ratio (24&times;)</strong>, <strong>0.9306 Tip R&sup2; / 0.9049 Joint R&sup2;</strong>, and <strong>+31.26 pts</strong> vs raw DINO-WM (<strong>64.18%</strong> honest Gate 3B near-miss on <code>v18</code>; <strong>77.97% / 19.01&deg;, 3/3 &gt;73%</strong> on fresh <code>heldout_fresh_12</code>), while falsifying unconditional latent-velocity braking (<code>-11.07 pts</code>).
 </div>
 
-<h2>1. Methodology &amp; Hard Anti-Cheating Rules</h2>
-<p>Every experiment across <code>v1–v16</code> enforced five pre-registered rules: (1) <strong>Frozen-encoder probing only</strong> on held-out episodes; (2) <strong>variance-normalized Rollout NMSE</strong> and decoded open-loop physical state R&sup2;; (3) explicit <strong><code>static_copy_baseline</code></strong> anti-cheating floor on PushT rotation (<code>25.9&deg;–27.2&deg;</code> at <em>h</em>=5, <code>46.2&deg;–47.8&deg;</code> at <em>h</em>=10); (4) <strong>intentionally mismatched goal clutter or unseen real photos + spinning decoys</strong> during every closed-loop planning run; and (5) <strong>3-seed reporting</strong> with candid failure logging (zero goalpost moving).</p>
+<figure class="hero">
+  <img src="{fig1_uri}" alt="v3.0.0 Master Summary Figure">
+  <figcaption><strong>Figure 1: Six-Panel Empirical Summary Across 24 Versions (<code>v1–v18b</code>, 3-Seed Means).</strong> <strong>(A)</strong> 6.1&times; 16D drift drop (<code>v2 &rarr; v9B-2</code>). <strong>(B)</strong> Open-loop rotated-episode MAE (<code>v13 &rarr; v14 &rarr; v17</code> pooled 12&times;12). <strong>(C)</strong> <code>v15B</code> unseen real panning photos + same-color spinning decoys (<code>+23.6 pts</code> over raw DINO-WM; <code>0.042</code> decoy ratio). <strong>(D)</strong> <code>v17</code> Two-Stream Foveated JEPA (<code>76.0% / 19.4&deg;</code> record at <code>2.81&times;</code> speed; pooled 12&times;12 at <code>4.73&times;</code>). <strong>(E)</strong> <code>v17B/D</code> weight-tied looping (<code>1.67M</code> params, 3/3 pass at <em>K</em>=3 &amp; <em>K</em>=4). <strong>(F)</strong> <code>v18/v18B</code> 3D MuJoCo <code>reacher-hard</code> over unseen real photos (<code>64.2%</code> final / <code>77.8%</code> peak on <code>v18</code>; <code>78.0%</code> fresh-12 undamped; unconditional braking falsified at <code>66.9%</code>).</figcaption>
+</figure>
 
-<h2>2. Complete 20-Experiment Falsification Ledger (v1–v16)</h2>
+<div class="page-break"></div>
+
+<h2>1. Complete 24-Version Falsification Ledger (v1–v18b)</h2>
 <table>
   <thead>
     <tr>
-      <th style="width:7%;">Ver.</th>
+      <th style="width:9%;">Ver.</th>
       <th style="width:18%;">Domain / Backbone</th>
-      <th style="width:26%;">Hypothesis Tested</th>
-      <th style="width:37%;">Key 3-Seed Outcome</th>
-      <th style="width:12%;">Verdict</th>
+      <th style="width:27%;">Hypothesis Tested</th>
+      <th style="width:35%;">Key 3-Seed Outcome</th>
+      <th style="width:11%;">Verdict</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><strong>v1–v3</strong></td><td>32D Vector</td><td><code>cjrpt</code>, <code>rank_floor</code>, factored <code>[z<sub>ctrl</sub>,z<sub>bg</sub>]</code></td><td>Jacobian hinge gaming; <code>sub_jepa_idm</code> <code>0.902</code> drift; <code>factored_ortho</code> 0/3 (1-step trap).</td><td>Falsified</td></tr>
-    <tr><td><strong>v4–v6</strong></td><td>Vector &rarr; Pixels</td><td>16D bottlenecks; scratch ViT; mean-pool <code>I-JEPA</code></td><td>Detached unroll fixed vector impulse (-40%); scratch ViT &amp; mean-pool collapsed (-0.27).</td><td>Mixed</td></tr>
-    <tr><td><strong>v7–v9A</strong></td><td>Pixels + <code>I-JEPA 16&times;16</code></td><td>Spatial grid + <code>Spatial-Softmax</code> + <code>SIGReg</code> + CEM</td><td><code>sigreg_1step</code> <strong>3/3 pass</strong> (State 0.905, h=10 R&sup2; 0.836); <strong>75.7%</strong> CEM vs 36.5% <code>sub_jepa</code>.</td><td><strong>3/3 PASS</strong></td></tr>
-    <tr class="highlight"><td><strong>v9B–9B2</strong></td><td>Contact PushT</td><td>Zero-retuning PushT + delete 2&times;2 <code>pool_conv</code></td><td><strong>Drift Solved:</strong> <code>PureSoftmaxAdapter</code> cut drift <strong>6.1&times; (0.465 &rarr; 0.076)</strong>, 0% clutter, 68.4% CEM.</td><td><strong>Breakthrough</strong></td></tr>
-    <tr><td><strong>v9C</strong></td><td>Live Webcam (5070Ti)</td><td>Passive non-causal flicker &amp; occlusion stress</td><td><strong>~125 FPS</strong> ViT-H/14, <strong>2.69&times; Motion/Flicker SNR</strong>; action-free 180 frames collapsed (RankMe 2.91).</td><td>Boundary</td></tr>
-    <tr><td><strong>v10–v11</strong></td><td>PushT (<code>I-JEPA</code>/<code>DINOv2</code>)</td><td>Oracle audit + raw / 5&times;5 high-pass decoders</td><td><strong>Lazy Dynamics Shortcut:</strong> frozen <code>DINOv2</code> sees 2.2&deg; rot; 16D erases it; decoders 0/3 (drift 8&times;).</td><td>Key Diag.</td></tr>
-    <tr><td><strong>v12–v13</strong></td><td>PushT Spatial WM</td><td>Drop 16D + <strong>CF Mask <code>M(F)</code></strong> + 600ep <code>AdaLN-ViT</code></td><td><code>M(F)</code> <strong>85% focus</strong>; <code>CF-Masked CEM</code> <strong>79.4% &rarr; 82.3%</strong> (+22 pts vs DINO-WM); ori still lagged copy.</td><td><strong>Breakthrough</strong></td></tr>
-    <tr class="highlight"><td><strong>v14</strong></td><td>PushT 1,200ep (A100)</td><td>6L <code>AdaLN-ViT</code> + <strong><code>CF-Train</code></strong> + <strong>24&times;24</strong></td><td><strong>9/9 PASS vs Static-Copy:</strong> <strong>5.21&deg;</strong> h=5 (<strong>96.5%</strong> &Delta;&theta; corr), <strong>13.41&deg;</strong> h=10, <strong>83.39%</strong> CEM.</td><td><strong>DECISIVE PASS</strong></td></tr>
-    <tr><td><strong>v15</strong></td><td>Real Photos + Decoys</td><td>1-frame <code>DINOv2</code> L12 + 90 real photos + 2 decoys</td><td>Decoy gate passed (0.145), but rot (80.5&deg;) &amp; CEM (+5.9 pts) failed &rarr; diagnosed smear &amp; L12 bleed.</td><td>1/4 (Diag.)</td></tr>
-    <tr class="highlight"><td><strong>v15B</strong></td><td>Real Photos + Decoys</td><td><strong>2-frame + L6 + <code>PCA-128</code> + 400 photos + cache</strong></td><td><strong>3/4 PASS:</strong> <strong>0.0416 decoy (24&times;)</strong>, <strong>1.294&times; speed</strong>, <strong>+23.60 pts CEM (58.1% vs 34.5%)</strong>; <code>18.1&deg;</code> h=5 rot.</td><td><strong>3/4 PASS</strong></td></tr>
-    <tr class="highlight"><td><strong>v16</strong></td><td>PushT Planner Showdown</td><td>4 planners on frozen 5.5&deg; cached <code>CF-Train</code> WM</td><td><strong>3/3 PASS ALL:</strong> <strong><code>mppi_h12_terminal</code> 57.1% rot red. / 34.6&deg;</strong>; <strong>Policy+MPPI 88.73% Std-15 RECORD!</strong></td><td><strong>3/3 PASS ALL</strong></td></tr>
+    <tr><td><strong>v1–v6</strong></td><td>Vector &rarr; Pixels</td><td><code>cjrpt</code>, <code>rank_floor</code>, factored, mean-pool <code>I-JEPA</code></td><td>Hinge gaming; <code>0.902</code> drift; factored 0/3; mean-pool collapsed (-0.27).</td><td>Falsified</td></tr>
+    <tr><td><strong>v7–v9A</strong></td><td>Pixels + <code>I-JEPA 16&times;16</code></td><td>Spatial grid + <code>Spatial-Softmax</code> + <code>SIGReg</code> + CEM</td><td><code>sigreg_1step</code> <strong>3/3 pass</strong> (h=10 R&sup2; 0.836); <strong>75.7%</strong> CEM vs 36.5%.</td><td><strong>3/3 PASS</strong></td></tr>
+    <tr class="highlight"><td><strong>v9B–9B2</strong></td><td>Contact PushT</td><td>Zero-retune PushT + delete 2&times;2 <code>pool_conv</code></td><td><code>PureSoftmaxAdapter</code> cut drift <strong>6.1&times; (0.465 &rarr; 0.076)</strong>, 68.4% CEM.</td><td><strong>Breakthrough</strong></td></tr>
+    <tr><td><strong>v9C</strong></td><td>Live Webcam (5070Ti)</td><td>Passive non-causal flicker &amp; occlusion stress</td><td><strong>~125 FPS</strong>, <strong>2.69&times; SNR</strong>; action-free 180 frames collapsed (RankMe 2.91).</td><td>Boundary</td></tr>
+    <tr><td><strong>v10–v11</strong></td><td>PushT (<code>I-JEPA</code>/<code>DINOv2</code>)</td><td>Oracle audit + raw / 5&times;5 high-pass decoders</td><td><strong>Lazy Dynamics Shortcut:</strong> 16D erases 2.2&deg; rot; decoders 0/3 (drift 8&times;).</td><td>Key Diag.</td></tr>
+    <tr><td><strong>v12–v14</strong></td><td>PushT 1,200ep (A100)</td><td>6L <code>AdaLN-ViT</code> + <strong><code>M(F)</code> / <code>CF-Train</code></strong> + 24&times;24</td><td><strong>9/9 PASS:</strong> <strong>5.21&deg;</strong> h=5 (<strong>96.5%</strong> corr), <strong>13.41&deg;</strong> h=10, <strong>83.39%</strong> CEM.</td><td><strong>DECISIVE</strong></td></tr>
+    <tr class="highlight"><td><strong>v15–15B</strong></td><td>Real Photos + Decoys</td><td>2-frame + L6 + <code>PCA-128</code> + 400 photos + cache</td><td><strong>3/4 PASS:</strong> <strong>0.0416 decoy (24&times;)</strong>, <strong>1.294&times; speed</strong>, <strong>+23.60 pts CEM</strong>.</td><td><strong>3/4 PASS</strong></td></tr>
+    <tr class="highlight"><td><strong>v16</strong></td><td>PushT Planners (A100)</td><td>4 planners on frozen 5.5&deg; cached <code>CF-Train</code> WM</td><td><strong>3/3 PASS ALL:</strong> <code>mppi_h12</code> <strong>57.1% / 34.6&deg;</strong>; Pol+MPPI <strong>88.73%</strong> Std-15.</td><td><strong>3/3 PASS</strong></td></tr>
+    <tr class="highlight"><td><strong>v17</strong></td><td>Foveated (5070 Ti)</td><td>12&times;12 periph + <code>M<sub>periph</sub></code>-steered 10&times;10 fovea (244 tok)</td><td><strong>76.03% / 19.35&deg; RECORD (2.81&times; faster!)</strong>; 12&times;12 <strong>4.73&times;</strong>; seam falsified.</td><td><strong>RECORD</strong></td></tr>
+    <tr class="highlight"><td><strong>v17B–D</strong></td><td>Looped <code>2L</code> (5070 Ti)</td><td>Weight-tied <code>2L&times;1..4</code> (1.67M) + ensemble + <em>K</em>=3</td><td><strong><em>K</em>=4: 62.1% (3/3)</strong> beats 6L; <strong><em>K</em>=3: 57.2% &plusmn; 5.9% (3/3)</strong>; exit 1/3; ens 3.15&times;.</td><td><strong>2.58&times; Small</strong></td></tr>
+    <tr class="highlight"><td><strong>v18</strong></td><td><strong>3D MuJoCo</strong> (L4)</td><td><code>reacher-hard</code> + unseen panning real photos (144 tok)</td><td><strong>G1/G2/G3A 3/3:</strong> <strong>0.0417 BG (24&times;)</strong>, 0.931 Tip R&sup2;, <strong>+31.3 pts</strong>; 64.2% G3B.</td><td><strong>Near-Miss</strong></td></tr>
+    <tr class="highlight"><td><strong>v18B</strong></td><td><strong>3D MuJoCo</strong> (A100)</td><td>Zero-prop latent braking + fresh-12 paired suite</td><td>Brake <strong>FAIL (-11.07 pts)</strong>; undamped <code>v18</code> hit <strong>77.97% / 19.01&deg; (3/3)</strong>!</td><td><strong>Falsified+</strong></td></tr>
   </tbody>
 </table>
 
-<h2>3. Zero-Supervision Counterfactual Controllability &amp; Real-Video Decoys (<code>v12–v15B</code>)</h2>
-<p>Removing the 16D bottleneck—training a 6-layer <code>AdaLN-ViT</code> directly on frozen <code>DINOv2</code> patch grids—preserves native 2.2&deg;–2.5&deg; rotation geometry. To isolate controllable objects without external segmenters (SAM) or labels, we compute the normalized <strong>Counterfactual Action-Controllability Mask</strong> across a fixed probe action set <em>A</em>:</p>
+<h2>2. Phase 3A — Two-Stream Foveated JEPA &amp; Seam Audit (<code>v17</code>)</h2>
+<p>Standard 24&times;24 (576-token) Spatial ViTs waste quadratic self-attention on background clutter. Pairing a 2&times;2-pooled 336px &rarr; 12&times;12 peripheral grid (144 tokens) with a 10&times;10 native-24&times;24 fovea dynamically aimed by zero-supervision <code>M<sub>periph</sub> = Var<sub>a</sub>[P(F, a)]</code> reduces the sequence to <strong>244 tokens (5.5&times; fewer attention ops)</strong>:</p>
 <div class="eq">
   <em>M</em>(<em>F</em>)<sub><em>h,w</em></sub> &nbsp;=&nbsp; Var<sub><em>a</em> &isin; <em>A</em></sub>[ <em>P</em><sub>spatial</sub>(<em>F</em>, <em>a</em>)<sub><em>h,w</em></sub> ] &nbsp;/&nbsp; max<sub><em>h',w'</em></sub> Var<sub><em>a</em> &isin; <em>A</em></sub>[ <em>P</em><sub>spatial</sub>(<em>F</em>, <em>a</em>)<sub><em>h',w'</em></sub> ] &nbsp;&isin;&nbsp; [0, 1]
 </div>
 
-<figure>
-  <img src="{fig1_uri}" alt="Master Summary Figure v1-v16">
-  <figcaption><strong>Figure 1: Six-Panel Empirical Summary Across 20 Experiments (<code>v1–v16</code>, 3-Seed Means).</strong> <strong>(A)</strong> 6.1&times; background drift elimination via global-pool deletion (<code>v9B-2</code>). <strong>(B)</strong> Standard-15 PushT visual planning climbing from <code>8.4%</code> (random) and <code>60.4%</code> (DINO-WM) to <code>88.7%</code> (<code>v16</code> Policy+MPPI). <strong>(C)</strong> Shattering open-loop rotation error down to <code>5.21&deg;</code> at <em>h</em>=5 (<code>v14</code>). <strong>(D)</strong> <code>v15B</code> unseen real panning photos + same-color spinning decoys (<code>+23.6 pts</code> over standard DINO-WM at <code>0.042</code> decoy leak, exposing the <code>w<sub>floor</sub>=0.15</code> starvation trap). <strong>(E)</strong> <code>v16</code> 4-way closed-loop rotation planner showdown (<code>mppi_h12_terminal</code> 3/3 pass: <code>57.1%</code> reduction / <code>34.6&deg;</code>). <strong>(F)</strong> Stage-0 DINOv2 global context bleed audit across Layers 2–12.</figcaption>
+<table>
+  <thead>
+    <tr>
+      <th>v17 Arm (3 Seeds, Exact v14/v16 PushT, RTX 5070 Ti)</th>
+      <th class="num">Tokens</th>
+      <th class="num">Train (Speedup)</th>
+      <th class="num">MPPI (Speedup)</th>
+      <th class="num">Open-Loop h=5</th>
+      <th class="num">Rot-Stress Ori / Final</th>
+      <th class="num">Std-15 Dist %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>periph_12x12_only</code> (pooled 336px eyes)</td><td class="num">144</td><td class="num"><strong>350.3s (4.14&times;)</strong></td><td class="num"><strong>312.1s (4.73&times;)</strong></td><td class="num">8.23&deg; (0.917)</td><td class="num">56.06% / 35.47&deg; (3/3)</td><td class="num">86.13%</td></tr>
+    <tr class="highlight"><td><strong><code>foveated_two_stream</code> (<code>M<sub>periph</sub></code>-steered)</strong></td><td class="num"><strong>244</strong></td><td class="num"><strong>504.2s (2.87&times;)</strong></td><td class="num"><strong>525.3s (2.81&times;)</strong></td><td class="num">36.05&deg; &dagger;</td><td class="num"><strong>76.03% / 19.35&deg; (3/3!)</strong></td><td class="num">84.35%</td></tr>
+    <tr><td><code>full_24x24_cf_train</code> (v14/v16 gold ref)</td><td class="num">576</td><td class="num">1,449.3s (1.00&times;)</td><td class="num">1,475.1s (1.00&times;)</td><td class="num"><strong>5.48&deg; (0.925)</strong></td><td class="num">66.34% / 27.17&deg; (3/3)</td><td class="num"><strong>87.11%</strong></td></tr>
+  </tbody>
+</table>
+
+<p>&dagger;<strong>Post-Run Seam Audit Falsified Our Guess:</strong> Decoding <code>foveated_two_stream</code>'s raw 12&times;12 peripheral stream <code>f<sub>p</sub></code> directly on <code>oracle_probe_12</code> (zero paste seam) still scored <strong>35.25&deg;</strong> (<code>dth_corr = 0.216</code>) vs <code>8.23&deg; / 0.917</code> for <code>periph_12x12_only</code>. Thus the <code>0.5&middot;periph + 1.5&middot;fovea</code> loss intentionally traded away global peripheral orientation while concentrating 3&times; gradient on local contact physics&mdash;outperforming <code>full_24x24</code> on <strong>all 3 seeds</strong> of closed-loop <code>rotation_stress_10</code> (<code>76.3 / 73.1 / 78.7%</code> vs <code>71.1 / 69.8 / 58.1%</code>).</p>
+
+<figure class="compact">
+  <img src="{fig2_uri}" alt="v17 Zero-Supervision Fovea Tracking">
+  <figcaption><strong>Figure 2: Zero-Supervision Dynamic Fovea Tracking (<code>v17</code>).</strong> Green boxes show the 10&times;10 high-resolution fovea aimed strictly by <code>M<sub>periph</sub></code> across held-out episodes, tightly following the pusher and T-block (76.7% hit rate vs 28.0% wrong-box control) while ignoring all four flickering neon corner distractors.</figcaption>
 </figure>
 
-<p>In <code>v15</code>, replacing synthetic waves with panning natural photos (<code>frgfm/imagenette 320px</code>) and <strong>two independently spinning, same-color orange decoy blocks</strong> broke 1-frame <code>DINOv2</code> Layer-12 dynamics (<code>80.5&deg;</code> MAE, <code>+5.9 pts</code> CEM). <code>v15B</code> solved both failure mechanisms with <strong>2-frame velocity context <code>(F<sub>t-1</sub>, F<sub>t</sub>)</code></strong>, <strong>intermediate <code>DINOv2</code> Layer 6 + <code>PCA-128</code></strong>, 400 train / 60 unseen val scenes, and 8-epoch mask caching:</p>
+<h2>3. Phase 3B — Weight-Tied Looping, Adaptive Early-Exit &amp; Ensembles (<code>v17B–D</code>)</h2>
+<p>Testing Dory-style weight-tied looping on pooled 12&times;12 (144 tokens, sigmoid-gated <code>h<sub>0</sub></code> reinjection, deep supervision <code>[0.15, 0.25, 0.40, 1.00]</code>) revealed a clean separation between <strong>parameter compression (clear win)</strong> and <strong>naive early exit / naive ensembling (cleanly bounded)</strong>:</p>
 
-<figure>
-  <img src="{fig2_uri}" alt="v15B Decoy Rejection Masks">
-  <figcaption><strong>Figure 2: Zero-Supervision Same-Color Decoy Rejection Under Unseen Natural Photos (<code>v15B</code>).</strong> Top: held-out PushT frames over unseen panning <code>imagenette</code> photos with two spinning same-color orange decoy blocks (marked <code>X</code>). Bottom: <code>M(F)</code> locks tightly onto the controllable pusher and T-block while blacking out both identical-color spinning decoys (<code>0.0416</code> ratio, <strong>24&times; quieter</strong>) and real photos (<code>0.0149</code>, <strong>67&times; quieter</strong>).</figcaption>
+<table>
+  <thead>
+    <tr>
+      <th>v17B/C/D Arm (3 Seeds, Pooled 12&times;12, RTX 5070 Ti)</th>
+      <th class="num">Params</th>
+      <th class="num">Rot-10 Time</th>
+      <th class="num">OL MAE h=5/10</th>
+      <th class="num">Std-15 Dist %</th>
+      <th class="num">Rot-Stress Ori &plusmn; SD / Final</th>
+      <th class="num">Pass</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>untied_2L_baseline</code></td><td class="num">1.668M</td><td class="num">50.9s</td><td class="num">13.02&deg; / 29.44&deg;</td><td class="num">85.22%</td><td class="num">51.70% &plusmn; 9.00% / 38.99&deg;</td><td class="num">2/3</td></tr>
+    <tr><td><code>untied_6L_baseline</code></td><td class="num">4.316M</td><td class="num">124.3s</td><td class="num"><strong>8.11&deg; / 19.03&deg;</strong></td><td class="num">85.84%</td><td class="num">58.89% &plusmn; 19.32% / 33.18&deg;</td><td class="num">2/3</td></tr>
+    <tr><td><code>looped_2L_adaptive_exit</code> (~2.34 loops, 31.1% faster)</td><td class="num">1.670M</td><td class="num">115.7s</td><td class="num">12.62&deg; / 27.75&deg;</td><td class="num"><strong>86.97%</strong></td><td class="num">49.70% &plusmn; 22.19% / 40.61&deg;</td><td class="num">1/3 &times;</td></tr>
+    <tr class="highlight"><td><strong><code>looped_2L_x3_speedmatch</code> (<code>v17D</code>, 6 eff. layers)</strong></td><td class="num"><strong>1.670M</strong></td><td class="num"><strong>134.5s</strong></td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num"><strong>57.18% &plusmn; 5.92% / 34.57&deg;</strong></td><td class="num"><strong>3/3 &#10003;</strong></td></tr>
+    <tr class="highlight"><td><strong><code>looped_2L_x4_always</code> (<code>v17B</code>, 8 eff. layers)</strong></td><td class="num"><strong>1.670M</strong></td><td class="num">166.4s</td><td class="num">10.58&deg; / 22.43&deg;</td><td class="num">85.60%</td><td class="num"><strong>62.06% &plusmn; 17.22% / 30.63&deg;</strong></td><td class="num"><strong>3/3 &#10003;</strong></td></tr>
+    <tr><td><code>looped_2L_x4_ensemble3</code> (<code>v17C</code>, 3.15&times; slower)</td><td class="num">5.010M</td><td class="num">523.9s</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">61.48% (14.95&deg; med.) / 31.10&deg;</td><td class="num">PASS</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Mechanistic takeaway:</strong> At <strong>2.58&times; fewer parameters</strong>, fixed <em>K</em>=4 beats <code>untied_6L</code> on 3-seed hard rotation (<code>62.1%</code> 3/3 vs <code>58.9%</code> 2/3), and fixed <em>K</em>=3 matches <code>6L</code> wall-clock speed within 8% (<code>134.5s</code> vs <code>124.3s</code>) with <strong>3.3&times; tighter seed variance</strong>. Naive confidence-gated early exit failed hard rotation because contact separation was only <code>+0.112</code> loops (<code>2.315</code> vs <code>2.203</code>) and autoregressive rollouts recycled Loop-2 latents while training strictly fed Loop-4. Naive 3-seed cost averaging nailed 8/10 episodes (<code>14.95&deg;</code> median) yet stalled on two bimodal flip outliers (<code>Ep 2: 141.4&deg;</code>, <code>Ep 6: 66.4&deg;</code>), not justifying <code>3.15&times;</code> latency.</p>
+
+<h2>4. Phase 3C — First Multi-Domain 3D Proof: MuJoCo <code>dm_control</code> Over Unseen Real Photos (<code>v18 / v18B</code>)</h2>
+<p>Every physics test in <code>v1–v17D</code> used 2D PushT. <code>v18</code> transferred the exact zero-supervision pipeline (2-frame <code>SpatialViTWM2Frame</code>, intermediate <code>DINOv2</code> Layer 6, <code>336px &rarr; 12&times;12</code>, <code>PCA-96</code>, <code>w<sub>floor</sub>=1.0</code>, <em>H</em>=10 terminal MPPI) onto an <strong>articulated 3D MuJoCo robotic arm (<code>dm_control reacher-hard</code>)</strong> composited over unseen panning real natural photos (<code>frgfm/imagenette</code>). Target dot alpha was set to <code>0.0</code> and every goal image rendered on a completely different unseen photo (zero goal-marker leakage).</p>
+
+<figure class="mid">
+  <img src="{fig3_uri}" alt="v18 Zero-Supervision 3D MuJoCo Masks">
+  <figcaption><strong>Figure 3: Zero-Supervision 3D MuJoCo Arm Isolation Over Unseen Panning Real Photos (<code>v18</code>).</strong> Top: held-out 3D <code>reacher-hard</code> frames composited over unseen boombox/stereo photos (including high-contrast text and orange speaker trim matching the arm in Ep 27). Bottom: <code>M(F)</code> blacks out the panning real photos (<code>0.0417</code> ratio, <strong>24&times; quieter</strong>) and locks tightly onto the controllable distal forearm/tip.</figcaption>
 </figure>
 
 <table>
   <thead>
     <tr>
-      <th>v15B Arm / Controller (Unseen Real Photos + 2 Spinning Orange Decoys, 3 Seeds)</th>
-      <th class="num">Speed</th>
-      <th class="num">BPos h=5</th>
-      <th class="num">Rot MAE h=5</th>
-      <th class="num">Rot MAE h=10</th>
-      <th class="num">Decoy / Ctrl</th>
-      <th class="num">BG / Ctrl</th>
-      <th class="num">Adv. CEM %</th>
+      <th>Experiment / Suite (3 Seeds)</th>
+      <th>Controller</th>
+      <th class="num">BG / Arm (&le;0.15)</th>
+      <th class="num">Tip / Joint R&sup2; h=5</th>
+      <th class="num">Final (Min) cm</th>
+      <th class="num">Final (Peak) Red %</th>
+      <th class="num">Joint Err</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>std_dinowm_raw_patch</code> (Standard DINO-WM Baseline)</td><td class="num">1.00&times;</td><td class="num">0.9627</td><td class="num">25.50&deg;</td><td class="num">57.52&deg;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">34.45%</td></tr>
-    <tr class="highlight"><td><strong><code>vit24_l6_uniform + Test-Time M(F)</code> (3/3 PASS Gate 1 &amp; 4!)</strong></td><td class="num"><strong>1.00&times;</strong></td><td class="num">0.9627</td><td class="num">25.50&deg;</td><td class="num">57.52&deg;</td><td class="num"><strong>0.0416</strong></td><td class="num"><strong>0.0149</strong></td><td class="num"><strong>58.05% (+23.6)</strong></td></tr>
-    <tr><td><code>vit24_l6_cf_train</code> (<code>w<sub>floor</sub>=0.15</code>, 8-ep cache) + <code>M(F)</code></td><td class="num"><strong>1.294&times;</strong></td><td class="num"><strong>0.9674</strong></td><td class="num"><strong>18.10&deg;</strong></td><td class="num"><strong>41.05&deg;</strong></td><td class="num">0.0759</td><td class="num">0.0205</td><td class="num">39.63% (+5.2)</td></tr>
+    <tr><td><code>v18</code> (L4, 20 goals)</td><td><code>std_dinowm_raw_patch</code></td><td class="num">0.0392 &#10003;</td><td class="num">0.916 / 0.869</td><td class="num">16.49 (8.63)</td><td class="num">32.92% (64.89%)</td><td class="num">58.06&deg;</td></tr>
+    <tr><td><code>v18</code> (L4, 20 goals)</td><td><code>uniform_cf_mask_mppi</code></td><td class="num">0.0392 &#10003;</td><td class="num">0.916 / 0.869</td><td class="num">9.94 (6.39)</td><td class="num">59.54% (+26.6 pts)</td><td class="num">33.59&deg;</td></tr>
+    <tr class="highlight"><td><strong><code>v18</code> (L4, 20 goals)</strong></td><td><strong><code>cf_train_w1_cf_mask_mppi</code></strong></td><td class="num"><strong>0.0417 (24&times;) &#10003;</strong></td><td class="num"><strong>0.931 / 0.905 &#10003;</strong></td><td class="num"><strong>8.80 (5.46)</strong></td><td class="num"><strong>64.18%</strong> (77.78%)&ddagger;</td><td class="num"><strong>27.03&deg;</strong></td></tr>
+    <tr class="highlight"><td><strong><code>v18B</code> (A100, <code>fresh_12</code>)</strong></td><td><strong><code>cf_train_w1_undamped</code> (frozen <code>v18</code>)</strong></td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num"><strong>5.00 (2.88)</strong></td><td class="num"><strong>77.97%</strong> (87.32%) &#10003;</td><td class="num"><strong>19.01&deg;</strong></td></tr>
+    <tr><td><code>v18B</code> (A100, <code>fresh_12</code>)</td><td><code>cf_train_w1_latent_brake</code></td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">7.51 (5.29)</td><td class="num">66.91% (-11.1 pts)</td><td class="num">29.40&deg;</td></tr>
   </tbody>
 </table>
 
-<p><strong>Two Hidden Mechanistic Laws Uncovered in <code>v15B</code>:</strong> First, Stage-0 cross-photo probing (Figure 1F) directly measured <em>DINOv2 Global Context Bleed</em>: identical T-block center patches drop from <code>0.776</code> cosine similarity (Layer 2) and <code>0.758</code> (Layer 4) down to <code>0.598</code> (Layer 10), proving deep ViT layers inject global background identity into foreground tokens. Second, <code>vit24_l6_cf_train</code> beat <code>static_copy_baseline</code> (<code>27.16&deg; / 46.21&deg;</code>) across all 10 horizons (<code>18.1&deg; / 41.1&deg;</code>; candid partial miss on <code>dth_corr_h5 = 0.555 &lt; 0.80</code>), yet lost <code>-18.4 pts</code> to uniform + <code>M(F)</code> in CEM because dropping the off-object loss floor from <code>1.0</code> to <code>0.15</code> starved empty goal-location patches of supervision (<em>Background-Floor Starvation</em>).</p>
+<p>&ddagger;<strong>Honest Gate 3B Near-Miss &amp; Latent-Braking Falsification:</strong> In <code>v18</code>, Gates 1, 2, and 3A (<code>+31.26 pts</code> vs raw DINO-WM) passed <strong>3/3</strong>; Gate 3B missed <code>65.0%</code> by <code>0.82 pts</code> (<code>64.18% &plusmn; 16.36%</code> final vs <code>77.78%</code> peak). In <code>v18B</code> (A100, zero retraining), unconditional terminal latent-velocity braking failed both gates cleanly on the strictly paired <code>heldout_fresh_12</code> suite (<code>77.97% &rarr; 66.91%</code>, <code>-11.07 pts</code>, <code>+10.39&deg;</code> joint error via premature stalling starting at <em>t</em>=4; note <code>v18_orig_20</code> logged <code>init=23.48 cm</code> vs <code>v18</code>'s <code>24.57 cm</code> and is flagged unpaired). Crucially, unmodified undamped <code>v18</code> smashed fresh held-out 3D goals at <strong>77.97% &plusmn; 5.03% (3/3 &gt;73%) and 19.01&deg; joint error</strong>.</p>
 
-<h2>4. Closed-Loop Non-Convex Reorientation Showdown (<code>v16</code>)</h2>
-<p>Holding the off-object loss floor at <code>w<sub>floor</sub> = 1.0</code> with 8-epoch cached masks (<code>v16</code>) cut <code>CF-Train</code> wall-clock time by <strong>2.84&times;</strong> (<code>1,300s &rarr; 457.7s</code>/seed) while reproducing <code>v14</code>'s <strong>5.52&deg; Step-5 / 14.99&deg; Step-10</strong> rotation accuracy (<code>0.9466</code> &Delta;&theta; corr, <strong>3/3 Gate 0 PASS</strong>). Freezing the world model and comparing four zero-state-supervision planners across 3 seeds decisively closed Gap 2:</p>
-
-<table>
-  <thead>
-    <tr>
-      <th>v16 Controller (Identical Frozen 5.5&deg; World Model, Pure Visual <code>M(F)</code> Cost, 3 Seeds)</th>
-      <th class="num">Rot Red % (&ge;40)</th>
-      <th class="num">Rot Final (&le;45&deg;)</th>
-      <th class="num">Rot Dist %</th>
-      <th class="num">Std-15 Dist % (&ge;75)</th>
-      <th class="num">Std-15 Ori</th>
-      <th class="num">Verdict</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><td><code>cem_h6_greedy</code> (<code>v14</code> Baseline: <em>H</em>=6, greedy per-step cost)</td><td class="num">20.90%</td><td class="num">63.86&deg;</td><td class="num">67.72%</td><td class="num">83.04%</td><td class="num">53.87&deg;</td><td class="num">0/3 FAIL</td></tr>
-    <tr class="highlight"><td><strong><code>mppi_h12_terminal</code> (<em>H</em>=12, 0 cost <em>h</em>=1..6, AR(1) + orbital arcs)</strong></td><td class="num"><strong>57.10%</strong></td><td class="num"><strong>34.64&deg;</strong></td><td class="num"><strong>82.96%</strong></td><td class="num"><strong>83.20%</strong></td><td class="num">38.65&deg;</td><td class="num"><strong>3/3 PASS!</strong></td></tr>
-    <tr><td><code>imagination_policy_only</code> (Zero search, <em>H</em>=8 imagined training, 30&times; faster)</td><td class="num">42.16%</td><td class="num">46.69&deg;</td><td class="num">24.96%</td><td class="num">71.23%</td><td class="num">50.19&deg;</td><td class="num">Diag.</td></tr>
-    <tr class="highlight"><td><strong><code>imagination_policy_mppi</code> (Imagination Policy Warm-Start + <em>H</em>=12 MPPI)</strong></td><td class="num">44.08%</td><td class="num">45.15&deg;</td><td class="num">77.82%</td><td class="num"><strong>88.73%</strong></td><td class="num"><strong>30.43&deg;</strong></td><td class="num"><strong>Std Record</strong></td></tr>
-  </tbody>
-</table>
-
-<figure class="tall">
-  <img src="{fig3_uri}" alt="v16 Visual Reorientation Frame Strips">
-  <figcaption><strong>Figure 3: Visual Proof of Closed-Loop Non-Convex Reorientation (<code>v16</code>, Rotation-Stress Tasks 0 &amp; 1, Seed 0, Mismatched Clutter).</strong> Top row of each task: greedy <em>H</em>=6 CEM stalls at <code>71&deg;</code> on Task 0 and rotates Task 1 the wrong way to <code>91&deg;</code>. Middle &amp; bottom rows: <code>mppi_h12_terminal</code> and <code>imagination_policy_mppi</code> smoothly swing around the T-block and lock onto <strong><code>3&deg;</code></strong> (Task 0) and <strong><code>7&deg;–10&deg;</code></strong> (Task 1) goal alignment using purely visual <code>M(F)</code> patch cost.</figcaption>
+<figure class="compact">
+  <img src="{fig4_uri}" alt="v18B 3D MuJoCo Settling Curves and Braking Falsification">
+  <figcaption><strong>Figure 4: 3D MuJoCo Settling Curves &amp; Unconditional Latent-Braking Falsification (<code>v18B</code>, A100, 3 Seeds).</strong> Top-left: On paired <code>heldout_fresh_12</code>, frozen undamped <code>v18</code> plunges cleanly to <code>5.00 cm</code> (<code>77.97%</code>, 3/3 &gt;73%), while unconditional latent-velocity braking stalls prematurely at <code>7.0–7.5 cm</code> (<code>66.91%</code>). Bottom panels compare final vs peak reduction and overshoot gap vs joint error.</figcaption>
 </figure>
 
-<h2>5. Deeper JEPA Avenues &amp; Honest Scope Boundaries</h2>
+<h2>5. Honest Limitations &amp; Next Directions</h2>
 <ul>
-  <li><strong>Predictability &ne; Agency &amp; Latent Action Scaling:</strong> Real worlds contain predictable distractors (panning backgrounds, moving bystanders). Self-bootstrapped <code>M(F) = Var<sub>a</sub>[P(F, a)]</code> acts as an intrinsic causal saliency prior; pairing unsupervised Latent Action Models (<code>LAM</code>) with <code>Var<sub>z<sub>a</sub></sub>[P(F, z<sub>a</sub>)]</code> offers a direct path to discovering controllable objects in action-free internet video (solving the action-free collapse seen in <code>v9C</code>).</li>
-  <li><strong>Two-Stream Foveated JEPA:</strong> Our <code>v15B</code> background-floor starvation trap proves world models cannot go blind to off-object space (both empty goal zones and incoming uncontrollable hazards matter). Biology suggests a two-stream architecture: a cheap low-resolution peripheral stream paired with a movable high-resolution fovea aimed dynamically by <code>M(F)</code> at the contact zone.</li>
-  <li><strong>Honest Limitations:</strong> (1) Real-video rotation correlation (<code>v15B</code> <code>dth_corr_h5 = 0.555</code>) still missed the strict <code>0.80</code> gate; testing Layer 4 (<code>0.758</code> invariance) with <code>w<sub>floor</sub> = 1.0</code> and distributional/flow-matching heads remains open. (2) Freezing <code>DINOv2</code> avoids encoder collapse rather than solving from-scratch visual JEPA pretraining. (3) Stationary-camera <code>M(F)</code> requires ego-motion compensation for moving cameras. (4) Closed-loop validation is currently 2D PushT; 3D robot manipulation benchmarks (DMControl / BridgeData) are the clear next step.</li>
+  <li><strong>Real-Video Rotation Still Partial (<code>v15B</code>):</strong> <code>vit24_l6_cf_train</code> beat <code>static_copy</code> 3/3 on MAE across all 10 steps, but <code>dth_corr_h5 = 0.555 &lt; 0.80</code>; combining foveation (<code>v17</code>) + <code>w<sub>floor</sub>=1.0</code> + Layer 4–6 on real-photo PushT remains open.</li>
+  <li><strong>Frozen Backbone &amp; Fixed Camera:</strong> Freezing <code>DINOv2</code> avoids encoder collapse rather than solving from-scratch visual pretraining, and stationary-camera <code>M(F)</code> requires ego-motion factorization for moving cameras.</li>
+  <li><strong>Next Engineering Iterations:</strong> Goal-distance-gated terminal braking (fixing <code>v18B</code>'s premature stalling), randomized-exit-depth rollout training (fixing <code>v17B</code>'s early-exit mismatch), and larger 50+ goal suites to shrink contact-flip evaluation variance.</li>
 </ul>
 
 <div class="footer-note">
-  <strong>Reproducibility (Release <code>v2.0.0</code>):</strong> All self-contained Colab notebooks (<code>notebooks/v6..v16</code>), local RTX 5070 Ti scripts, raw 3-seed CSVs (<code>results/</code>–<code>results_v16/</code>), and consolidated chronological lab notes (<code>results/JEPA_MASTER_LAB_LOG.md</code>) are publicly archived under the MIT License at <code>https://github.com/zatamite/jepa-anticollapse-research</code> (Zenodo DOI: <code>10.5281/zenodo.25582815</code>).
+  <strong>Reproducibility (Release <code>v3.0.0</code>):</strong> All Colab notebooks (<code>notebooks/v6..v18b</code>), local RTX 5070 Ti scripts, raw 3-seed CSVs (<code>results/</code>–<code>results_v18b/</code>), and the 24-version chronological lab log (<code>results/JEPA_MASTER_LAB_LOG.md</code>) are publicly archived under the MIT License at <code>https://github.com/zatamite/jepa-anticollapse-research</code> (Zenodo DOI: <code>10.5281/zenodo.25582815</code>).
 </div>
 </body>
 </html>
 """
     Path("paper").mkdir(parents=True, exist_ok=True)
-    html_path = Path("paper/paper_build_v2.html").resolve()
-    pdf_path = Path("paper/JEPA_Distractor_WorldModels_v2.pdf").resolve()
+    html_path = Path("paper/paper_build_v3.html").resolve()
+    pdf_path = Path("paper/JEPA_Distractor_WorldModels_v3.pdf").resolve()
     html_path.write_text(html, encoding="utf-8")
 
     chrome = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -332,7 +375,7 @@ def main():
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0 or not pdf_path.exists():
         raise RuntimeError(f"Chrome PDF export failed ({res.returncode}): {res.stderr}")
-    print(f"Rendered v2.0.0 PDF: {pdf_path} ({pdf_path.stat().st_size:,} bytes)")
+    print(f"Rendered v3.0.0 PDF: {pdf_path} ({pdf_path.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":
