@@ -1,0 +1,10 @@
+controller,arm,use_cf_mask,seed,init_block_dist,final_block_dist,min_block_dist,block_dist_reduction_pct,final_ori_err_deg
+std_dinowm_raw_patch,vit24_uniform,False,0,1.5342,1.0179,0.6823,33.65,80.98
+vit24_uniform_cf_mask,vit24_uniform,True,0,1.5342,1.0699,0.9712,30.26,66.01
+vit24_cf_train_cf_mask,vit24_cached_cf_train,True,0,1.5342,1.0642,0.9768,30.63,63.2
+std_dinowm_raw_patch,vit24_uniform,False,1,1.5342,1.1877,1.003,22.58,66.38
+vit24_uniform_cf_mask,vit24_uniform,True,1,1.5342,0.9735,0.9007,36.54,72.48
+vit24_cf_train_cf_mask,vit24_cached_cf_train,True,1,1.5342,1.1628,1.0838,24.21,76.53
+std_dinowm_raw_patch,vit24_uniform,False,2,1.5342,1.1109,0.8905,27.59,54.26
+vit24_uniform_cf_mask,vit24_uniform,True,2,1.5342,1.0054,0.954,34.47,64.63
+vit24_cf_train_cf_mask,vit24_cached_cf_train,True,2,1.5342,1.0134,0.9638,33.95,65.52
