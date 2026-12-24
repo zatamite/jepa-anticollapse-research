@@ -54,7 +54,8 @@ torch.backends.cuda.matmul.allow_tf32 = True
 torch.backends.cudnn.allow_tf32 = True
 
 if importlib.util.find_spec("dm_control") is None:
-    get_ipython().system('pip -q install "dm_control>=1.0.20" "mujoco>=3.1.0"')
+    get_ipython().system('pip -q install "mujoco>=3.1.0" "dm-env" "dm-tree" "absl-py" "lxml" "pyopengl" "glfw" "pyparsing"')
+    get_ipython().system('pip -q install --no-deps "dm_control>=1.0.20"')
 if importlib.util.find_spec("transformers") is None:
     get_ipython().system('pip -q install "transformers>=4.46.0,<5.0.0"')
 if importlib.util.find_spec("datasets") is None:
