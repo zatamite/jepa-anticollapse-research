@@ -716,28 +716,29 @@ for seed in [0, 1, 2]:
         fmean, smean, bmean = float(np.mean(fv)), float(np.mean(sv)), float(np.mean(bv))
         ctrl_mean = 0.5 * (fmean + smean)
         # Open-loop horizon curves
-        fp, fc = sf_f[F_TR:, 0].float(), sf_f[F_TR:, 1].float()
-        y1 = oracle_f(fc).float().cpu().numpy()
-        th1_gt = np.arctan2(f_st_te[:, 1, 5], f_st_te[:, 1, 4])
-        th1_pr = np.arctan2(y1[:, 5], y1[:, 4])
-        per_h = []
-        for h in range(1, 11):
-            with torch.amp.autocast("cuda", dtype=amp_dtype):
-                fn = m(fp, fc, f_ac_te[:, h]).float()
-            fp, fc = fc, fn
-            yp = oracle_f(fc).float().cpu().numpy()
-            gt = f_st_te[:, 1 + h]
-            th_gt = np.arctan2(gt[:, 5], gt[:, 4]); th_pr = np.arctan2(yp[:, 5], yp[:, 4])
-            dg = np.arctan2(np.sin(th_gt - th1_gt), np.cos(th_gt - th1_gt))
-            dp = np.arctan2(np.sin(th_pr - th1_pr), np.cos(th_pr - th1_pr))
-            corr = float(np.corrcoef(dg, dp)[0, 1]) if np.std(dp) > 1e-6 else 0.0
-            rm = f_rot_mask
-            sp_mae = ang_mae_cs(gt[rm, 4:6], yp[rm, 4:6]) if rm.any() else ang_mae_cs(gt[:, 4:6], yp[:, 4:6])
-            cp_mae = ang_mae_cs(gt[rm, 4:6], y1[rm, 4:6]) if rm.any() else ang_mae_cs(gt[:, 4:6], y1[:, 4:6])
-            hr = {"arm": arm, "seed": seed, "h": h, "finger_r2": round(r2_np(gt[:,:4], yp[:,:4]), 4),
-                  "spinner_r2": round(r2_np(gt[:,4:6], yp[:,4:6]), 4), "copy_spinner_r2": round(r2_np(gt[:,4:6], y1[:,4:6]), 4),
-                  "spinner_mae_rot": round(sp_mae, 2), "copy_spinner_mae_rot": round(cp_mae, 2), "spinner_dth_corr": round(corr, 4)}
-            append_csv_row(f_hc_csv, hr); per_h.append(hr)
+        with torch.no_grad():
+            fp, fc = sf_f[F_TR:, 0].float(), sf_f[F_TR:, 1].float()
+            y1 = oracle_f(fc).float().cpu().numpy()
+            th1_gt = np.arctan2(f_st_te[:, 1, 5], f_st_te[:, 1, 4])
+            th1_pr = np.arctan2(y1[:, 5], y1[:, 4])
+            per_h = []
+            for h in range(1, 11):
+                with torch.amp.autocast("cuda", dtype=amp_dtype):
+                    fn = m(fp, fc, f_ac_te[:, h]).float()
+                fp, fc = fc, fn
+                yp = oracle_f(fc).float().cpu().numpy()
+                gt = f_st_te[:, 1 + h]
+                th_gt = np.arctan2(gt[:, 5], gt[:, 4]); th_pr = np.arctan2(yp[:, 5], yp[:, 4])
+                dg = np.arctan2(np.sin(th_gt - th1_gt), np.cos(th_gt - th1_gt))
+                dp = np.arctan2(np.sin(th_pr - th1_pr), np.cos(th_pr - th1_pr))
+                corr = float(np.corrcoef(dg, dp)[0, 1]) if np.std(dp) > 1e-6 else 0.0
+                rm = f_rot_mask
+                sp_mae = ang_mae_cs(gt[rm, 4:6], yp[rm, 4:6]) if rm.any() else ang_mae_cs(gt[:, 4:6], yp[:, 4:6])
+                cp_mae = ang_mae_cs(gt[rm, 4:6], y1[rm, 4:6]) if rm.any() else ang_mae_cs(gt[:, 4:6], y1[:, 4:6])
+                hr = {"arm": arm, "seed": seed, "h": h, "finger_r2": round(r2_np(gt[:,:4], yp[:,:4]), 4),
+                      "spinner_r2": round(r2_np(gt[:,4:6], yp[:,4:6]), 4), "copy_spinner_r2": round(r2_np(gt[:,4:6], y1[:,4:6]), 4),
+                      "spinner_mae_rot": round(sp_mae, 2), "copy_spinner_mae_rot": round(cp_mae, 2), "spinner_dth_corr": round(corr, 4)}
+                append_csv_row(f_hc_csv, hr); per_h.append(hr)
         h5, h10 = per_h[4], per_h[9]
         orow = {
             "arm": arm, "params_M": count_params_m(m), "seed": seed, "train_sec": tsec,
@@ -978,17 +979,18 @@ for seed in [0, 1, 2]:
                 if fm.any() and bm.any():
                     cv.append(float(mb[e][fm].mean())); bv.append(float(mb[e][bm].mean()))
         cm_m, bm_m = float(np.mean(cv)), float(np.mean(bv))
-        fp, fc = sf_c[C_TR:, 0].float(), sf_c[C_TR:, 1].float()
-        y1 = oracle_c(fc).float().cpu().numpy(); per_h = []
-        for h in range(1, 11):
-            with torch.amp.autocast("cuda", dtype=amp_dtype):
-                fn = m(fp, fc, c_ac_te[:, h]).float()
-            fp, fc = fc, fn
-            yp = oracle_c(fc).float().cpu().numpy(); gt = c_st_te[:, 1 + h]
-            hr = {"arm": arm, "seed": seed, "h": h, "cart_r2": round(r2_np(gt[:,0:1], yp[:,0:1]), 4),
-                  "pole_r2": round(r2_np(gt[:,1:3], yp[:,1:3]), 4), "copy_pole_r2": round(r2_np(gt[:,1:3], y1[:,1:3]), 4),
-                  "pole_mae_deg": round(ang_mae_cs(gt[:,1:3], yp[:,1:3]), 2), "copy_pole_mae_deg": round(ang_mae_cs(gt[:,1:3], y1[:,1:3]), 2)}
-            append_csv_row(c_hc_csv, hr); per_h.append(hr)
+        with torch.no_grad():
+            fp, fc = sf_c[C_TR:, 0].float(), sf_c[C_TR:, 1].float()
+            y1 = oracle_c(fc).float().cpu().numpy(); per_h = []
+            for h in range(1, 11):
+                with torch.amp.autocast("cuda", dtype=amp_dtype):
+                    fn = m(fp, fc, c_ac_te[:, h]).float()
+                fp, fc = fc, fn
+                yp = oracle_c(fc).float().cpu().numpy(); gt = c_st_te[:, 1 + h]
+                hr = {"arm": arm, "seed": seed, "h": h, "cart_r2": round(r2_np(gt[:,0:1], yp[:,0:1]), 4),
+                      "pole_r2": round(r2_np(gt[:,1:3], yp[:,1:3]), 4), "copy_pole_r2": round(r2_np(gt[:,1:3], y1[:,1:3]), 4),
+                      "pole_mae_deg": round(ang_mae_cs(gt[:,1:3], yp[:,1:3]), 2), "copy_pole_mae_deg": round(ang_mae_cs(gt[:,1:3], y1[:,1:3]), 2)}
+                append_csv_row(c_hc_csv, hr); per_h.append(hr)
         h5, h10 = per_h[4], per_h[9]
         orow = {
             "arm": arm, "params_M": count_params_m(m), "seed": seed, "train_sec": tsec,

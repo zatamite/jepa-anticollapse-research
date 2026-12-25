@@ -410,14 +410,14 @@ class LoopedSpatialViTWM2Frame(nn.Module):
         if active.numel() > 0:
             t3 = self._run_loop(t2[active], h0[active], a_c[active], 2)
             f3 = self._decode_delta(f_cur[active], t3)
-            f_out[active] = f3; loops_used[active] = 3
+            f_out[active] = f3.to(f_out.dtype); loops_used[active] = 3
             m_act = m_w[active] if m_w is not None else None
             u23 = self._weighted_disagreement(f3, f2[active], f_cur[active], m_w=m_act)
             still = u23 > tau
             if still.any():
                 a4 = active[still]
                 t4 = self._run_loop(t3[still], h0[a4], a_c[a4], 3)
-                f_out[a4] = self._decode_delta(f_cur[a4], t4); loops_used[a4] = 4
+                f_out[a4] = self._decode_delta(f_cur[a4], t4).to(f_out.dtype); loops_used[a4] = 4
         return f_out, loops_used
 
 class FrozenOracleReadout(nn.Module):
@@ -1136,8 +1136,8 @@ for lyr, sf_cpu, pm, pp, sc in [(6, sf_L6, pm6, pp6, sc6), (4, sf_L4, pm4, pp4, 
             cp = os.path.join(OUT_V20, f"{arm}_seed{seed}.pt")
             m, tsec = train_or_load_wm(cp, is_lp, 2, seed, sf_tr_g, p_ac_tr, P_LEN, pm, pp, sc,
                                        use_cf=use_cf, cf_alpha=cfa, mixed_depth_rollout=mixd)
-            v20_models[(arm, seed)] = m.cpu()
-            m = m.to(device).eval()
+            v20_models[(arm, seed)] = m
+            m.eval()
             if is_lp:
                 v20_taus[seed] = calibrate_tau_on_train(m, sf_tr_g, p_ac_tr, P_LEN, quantile=0.55)
             if (arm, str(seed)) in done_20ol:
@@ -1152,23 +1152,27 @@ for lyr, sf_cpu, pm, pp, sc in [(6, sf_L6, pm6, pp6, sc6), (4, sf_L4, pm4, pp4, 
                         cv.append(float(mb[ep][cm].mean())); dv.append(float(mb[ep][dm].mean())); bv.append(float(mb[ep][bm].mean()))
             cm_m, dm_m, bm_m = float(np.mean(cv)), float(np.mean(dv)), float(np.mean(bv))
             # Open-loop horizon curve (plus adaptive-exit check for mixed-depth looped arm!)
-            fp, fc = sf_te_g[:, 0].float(), sf_te_g[:, 1].float()
-            y1 = oracle_p(fc).float().cpu().numpy()
-            th1_gt = np.arctan2(p_st_te[:, 1, 5], p_st_te[:, 1, 4]); th1_pr = np.arctan2(y1[:, 5], y1[:, 4])
-            per_h = []
-            for h in range(1, 11):
-                with torch.amp.autocast("cuda", dtype=amp_dtype):
-                    fn = m(fp, fc, p_ac_te[:, h]).float()
-                fp, fc = fc, fn
-                yp = oracle_p(fc).float().cpu().numpy(); gt = p_st_te[:, 1 + h]
-                th_gt = np.arctan2(gt[:, 5], gt[:, 4]); th_pr = np.arctan2(yp[:, 5], yp[:, 4])
-                dg = np.arctan2(np.sin(th_gt - th1_gt), np.cos(th_gt - th1_gt)); dp = np.arctan2(np.sin(th_pr - th1_pr), np.cos(th_pr - th1_pr))
-                corr = float(np.corrcoef(dg, dp)[0, 1]) if np.std(dp) > 1e-6 else 0.0
-                hr = {"arm": arm, "seed": seed, "h": h, "bpos_r2": round(r2_np(gt[:,2:4], yp[:,2:4]), 4),
-                      "rot_mae": round(ang_mae_cs(gt[p_rot_mask, 4:6], yp[p_rot_mask, 4:6]), 2),
-                      "copy_rot_mae": round(ang_mae_cs(gt[p_rot_mask, 4:6], y1[p_rot_mask, 4:6]), 2),
-                      "dth_corr": round(corr, 4)}
-                append_csv_row(v20_hc_csv, hr); per_h.append(hr)
+            with torch.no_grad():
+                fp, fc = sf_te_g[:, 0].float(), sf_te_g[:, 1].float()
+                y1 = oracle_p(fc).float().cpu().numpy()
+                th1_gt = np.arctan2(p_st_te[:, 1, 5], p_st_te[:, 1, 4]); th1_pr = np.arctan2(y1[:, 5], y1[:, 4])
+                per_h = []
+                for h in range(1, 11):
+                    with torch.amp.autocast("cuda", dtype=amp_dtype):
+                        fn = m(fp, fc, p_ac_te[:, h]).float()
+                    fp, fc = fc, fn
+                    yp = oracle_p(fc).float().cpu().numpy(); gt = p_st_te[:, 1 + h]
+                    th_gt = np.arctan2(gt[:, 5], gt[:, 4]); th_pr = np.arctan2(yp[:, 5], yp[:, 4])
+                    dg = np.arctan2(np.sin(th_gt - th1_gt), np.cos(th_gt - th1_gt)); dp = np.arctan2(np.sin(th_pr - th1_pr), np.cos(th_pr - th1_pr))
+                    corr = float(np.corrcoef(dg, dp)[0, 1]) if np.std(dp) > 1e-6 else 0.0
+                    rm = p_rot_mask
+                    rot_mae = ang_mae_cs(gt[rm, 4:6], yp[rm, 4:6]) if rm.any() else ang_mae_cs(gt[:, 4:6], yp[:, 4:6])
+                    copy_rot_mae = ang_mae_cs(gt[rm, 4:6], y1[rm, 4:6]) if rm.any() else ang_mae_cs(gt[:, 4:6], y1[:, 4:6])
+                    hr = {"arm": arm, "seed": seed, "h": h, "bpos_r2": round(r2_np(gt[:,2:4], yp[:,2:4]), 4),
+                          "rot_mae": round(rot_mae, 2),
+                          "copy_rot_mae": round(copy_rot_mae, 2),
+                          "dth_corr": round(corr, 4)}
+                    append_csv_row(v20_hc_csv, hr); per_h.append(hr)
             c_gap = 0.0
             if is_lp:
                 cl_, nl_ = [], []
@@ -1179,7 +1183,7 @@ for lyr, sf_cpu, pm, pp, sc in [(6, sf_L6, pm6, pp6, sc6), (4, sf_L4, pm4, pp4, 
                     lun = lu.cpu().numpy(); cm_t = p_contact_te[:, t_i]
                     if cm_t.any(): cl_.append(float(lun[cm_t].mean()))
                     if (~cm_t).any(): nl_.append(float(lun[~cm_t].mean()))
-                c_gap = round(float(np.mean(cl_)) - float(np.mean(nl_)), 3)
+                c_gap = round(float(np.mean(cl_)) - float(np.mean(nl_)), 3) if (cl_ and nl_) else 0.0
             h5, h10 = per_h[4], per_h[9]
             orow = {"arm": arm, "layer": lyr, "params_M": count_params_m(m), "seed": seed, "train_sec": tsec,
                     "bpos_h5": h5["bpos_r2"], "rot_mae_h5": h5["rot_mae"], "rot_mae_h10": h10["rot_mae"],
