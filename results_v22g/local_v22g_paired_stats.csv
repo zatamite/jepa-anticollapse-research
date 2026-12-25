@@ -1,0 +1,6 @@
+ctrl_a,ctrl_b,n_eps,delta_tip_red_pct,ci95_tip_lo,ci95_tip_hi,a_tip_wins,p_tip_two_sided,delta_joint_err_deg,ci95_jnt_lo,ci95_jnt_hi,a_jnt_wins,p_jnt_two_sided
+v22g_resnet50_gated_ens2_fwd_100,v21e_unaligned_baseline,20,41.02,17.99,63.46,14,0.0,-37.74,-58.06,-17.59,14,0.0
+v22g_resnet50_gated_ens2_fwd_100,v22e_fwd_overlap_H12_self_100,20,-2.13,-20.75,18.07,9,0.8062,7.27,-8.28,23.87,10,0.381
+v22g_resnet50_gated_ens2_fwd_100,v22f_resnet50_s1_fwd_100,20,-9.15,-23.77,3.94,9,0.19,9.89,-6.85,27.57,11,0.2574
+v22g_resnet50_gated_ens2_fwd_100,v22f_resnet50_ens3_fwd_100,20,15.98,4.88,28.22,10,0.0032,-10.27,-20.48,-1.85,10,0.0096
+v22g_resnet50_gated_ens2_fwd_100,v22d_fwd_overlap_H12_oracle,20,-11.76,-26.52,1.83,7,0.094,14.18,0.92,28.83,5,0.035

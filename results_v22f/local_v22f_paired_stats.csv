@@ -1,0 +1,8 @@
+ctrl_a,ctrl_b,n_eps,delta_tip_red_pct,ci95_tip_lo,ci95_tip_hi,a_tip_wins,p_tip_two_sided,delta_joint_err_deg,ci95_jnt_lo,ci95_jnt_hi,a_jnt_wins,p_jnt_two_sided
+v22f_resnet50_ens3_fwd_100,v21e_unaligned_baseline,20,25.04,-1.23,52.4,11,0.0626,-27.47,-49.84,-4.96,14,0.0158
+v22f_resnet50_ens3_fwd_100,v22b_resnet50_unaligned_mppi,20,10.82,-5.93,24.47,15,0.1804,-9.91,-24.82,3.1,13,0.1524
+v22f_resnet50_ens3_fwd_100,v22e_fwd_overlap_H12_self_100,20,-18.11,-42.19,5.5,7,0.1274,17.54,1.76,33.59,5,0.0306
+v22f_resnet50_ens3_fwd_100,v22f_resnet50_s1_fwd_100,20,-25.13,-45.01,-7.19,6,0.0064,20.17,1.5,38.8,8,0.034
+v22f_resnet50_ens3_fwd_100,v22f_resnet50_s2_fwd_100,20,37.54,9.72,69.2,14,0.0058,-33.3,-60.04,-7.66,16,0.0104
+v22f_resnet50_ens3_fwd_100,mean_3seed_single,20,-1.9,-21.1,16.0,10,0.8754,1.47,-14.03,16.8,10,0.862
+v22f_resnet50_ens3_fwd_100,v22d_fwd_overlap_H12_oracle,20,-27.74,-48.33,-10.75,5,0.0,24.46,12.42,38.03,6,0.0

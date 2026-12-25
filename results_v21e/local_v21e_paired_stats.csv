@@ -1,0 +1,4 @@
+ctrl_a,ctrl_b,n_eps,delta_tip_red_pct,ci95_tip_lo,ci95_tip_hi,a_tip_wins,p_tip_two_sided,delta_joint_err_deg,ci95_jnt_lo,ci95_jnt_hi,a_jnt_wins,p_jnt_two_sided
+v21e_ego_comp_cent_self_120,v21e_unaligned_baseline,20,-10.15,-26.41,7.24,7,0.2394,-16.97,-31.49,-2.71,13,0.0168
+v21e_ego_comp_cent_oracle,v21e_unaligned_baseline,20,-12.55,-30.45,6.01,7,0.1902,-14.87,-30.16,0.05,13,0.0508
+v21e_ego_comp_cent_self_120,v21e_ego_comp_cent_oracle,20,2.41,-1.9,8.87,12,0.4564,-2.1,-5.49,0.31,11,0.1152

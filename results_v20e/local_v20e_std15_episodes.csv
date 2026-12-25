@@ -1,0 +1,16 @@
+config,suite,ep,init_block_dist,final_block_dist,init_ori_err_deg,final_ori_err_deg,ori_err_reduction_pct,mean_ens_cost_std
+cross_L6_L4,standard_15,0,1.9659,0.1018,63.83,0.44,99.31,0.0
+cross_L6_L4,standard_15,1,0.7283,0.1146,60.49,18.51,69.4,0.0
+cross_L6_L4,standard_15,2,1.5105,0.2212,0.68,89.34,-13033.23,0.0
+cross_L6_L4,standard_15,3,1.2457,0.387,107.42,16.37,84.76,0.0
+cross_L6_L4,standard_15,4,1.4791,0.682,14.63,117.51,-703.09,0.0
+cross_L6_L4,standard_15,5,1.26,0.0753,19.78,1.17,94.07,0.0
+cross_L6_L4,standard_15,6,0.7962,0.0925,98.72,14.87,84.94,0.0
+cross_L6_L4,standard_15,7,1.7738,1.6829,34.23,41.27,-20.56,0.0
+cross_L6_L4,standard_15,8,1.2693,0.2401,78.85,4.2,94.68,0.0
+cross_L6_L4,standard_15,9,1.4334,0.2627,113.14,85.95,24.03,0.0
+cross_L6_L4,standard_15,10,1.2632,0.3762,9.28,93.1,-903.13,0.0
+cross_L6_L4,standard_15,11,2.5391,0.0142,12.35,1.44,88.31,0.0
+cross_L6_L4,standard_15,12,1.2006,0.029,8.66,4.95,42.82,0.0
+cross_L6_L4,standard_15,13,0.7618,0.1162,140.73,0.93,99.34,0.0
+cross_L6_L4,standard_15,14,2.004,0.0538,66.27,14.68,77.85,0.0

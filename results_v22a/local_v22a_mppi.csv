@@ -1,0 +1,3 @@
+controller,lock_mode,mppi_eval_sec,init_tip_dist_cm,final_tip_dist_cm,tip_dist_reduction_pct,final_joint_err_deg
+v22a_phaselock_oracle_mppi,oracle,233.8,24.99,19.92,20.31,77.06
+v22a_phaselock_self_mppi,self,232.6,24.99,21.19,15.21,77.38

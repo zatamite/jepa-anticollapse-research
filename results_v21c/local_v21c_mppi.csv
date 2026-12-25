@@ -1,0 +1,5 @@
+controller,params_M,mppi_eval_sec,init_tip_dist_cm,final_tip_dist_cm,tip_dist_reduction_pct,final_joint_err_deg
+v21c_raw_mppi,4.684,245.9,24.29,20.11,17.2,98.37
+v21c_center_crop_only,4.684,245.4,24.29,21.34,12.14,94.4
+v21c_ego_L4_l1_005_mppi,4.685,253.0,24.29,21.04,13.38,76.63
+v21c_ego_L4_l1_005_cf_mppi,4.685,254.3,24.29,17.65,27.31,68.29

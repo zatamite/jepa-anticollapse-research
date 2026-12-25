@@ -1,0 +1,6 @@
+config,layer,params_M,n_cands,total_rollouts,beta_risk,horizon,mppi_eval_sec,block_dist_reduction_pct,final_ori_err_deg,median_ori_err_deg,ori_err_reduction_pct,solved_le20_cnt,mean_ens_cost_std,gate_u3_pass
+L6_ens3_b00_H12,6,14.052,43,129,0.0,12,153.2,56.75,55.28,51.3,44.06,4,0.0768,True
+L6_ens3_b05_H8,6,14.052,43,129,0.5,8,107.5,50.05,64.31,43.59,34.93,4,0.0611,False
+L6_ens3_b00_H8,6,14.052,43,129,0.0,8,107.1,45.03,66.65,55.03,32.56,3,0.0633,False
+L4_ens3_b00_H12,4,14.052,43,129,0.0,12,155.2,36.65,67.97,56.33,31.22,4,0.0825,False
+L4_ens3_b05_H8,4,14.052,43,129,0.5,8,107.2,23.3,86.41,83.73,12.56,3,0.0587,False

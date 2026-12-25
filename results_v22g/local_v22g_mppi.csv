@@ -1,0 +1,2 @@
+controller,gated_seeds,mppi_eval_sec,init_tip_dist_cm,final_tip_dist_cm,tip_dist_reduction_pct,final_joint_err_deg,surviving_mgoal_mass,mean_cam_disp_patch,mean_odom_err_patch
+v22g_resnet50_gated_ens2_fwd_100,"[0, 1]",283.6,24.99,9.21,63.13,38.28,0.737,2.479,0.096

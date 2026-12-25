@@ -1,0 +1,16 @@
+ctrl_a,ctrl_b,n_eps,delta_tip_red_pct,ci95_tip_lo,ci95_tip_hi,a_tip_wins,p_tip_two_sided,delta_joint_err_deg,ci95_jnt_lo,ci95_jnt_hi,a_jnt_wins,p_jnt_two_sided
+v22e_fwd_overlap_H12_self_100,v21e_unaligned_baseline,20,43.15,17.51,68.63,15,0.001,-45.01,-64.66,-23.81,16,0.0002
+v22e_fwd_overlap_H12_self_100,v22b_resnet50_unaligned_mppi,20,28.93,4.69,51.97,16,0.0216,-27.45,-46.9,-7.74,17,0.0058
+v22e_fwd_overlap_H12_self_100,v22d_fwd_overlap_H12_self,20,15.87,0.11,31.58,16,0.0484,-13.17,-22.24,-4.75,18,0.0016
+v22e_fwd_overlap_H12_self_100,v22d_rev_zero_oob_H12_self,20,9.39,-16.42,33.38,14,0.4654,-5.16,-23.97,16.41,15,0.599
+v22e_fwd_overlap_H12_self_100,v22d_fwd_overlap_H12_oracle,20,-9.63,-26.46,3.44,9,0.1846,6.92,-1.98,18.79,9,0.1656
+v22e_rev_zero_oob_H12_self_100,v21e_unaligned_baseline,20,39.82,18.37,62.05,17,0.0002,-40.23,-58.88,-20.94,18,0.0
+v22e_rev_zero_oob_H12_self_100,v22b_resnet50_unaligned_mppi,20,25.6,4.17,46.43,16,0.0194,-22.67,-41.44,-3.61,16,0.02
+v22e_rev_zero_oob_H12_self_100,v22d_fwd_overlap_H12_self,20,12.54,-6.16,32.46,11,0.1918,-8.39,-24.45,7.11,11,0.2976
+v22e_rev_zero_oob_H12_self_100,v22d_rev_zero_oob_H12_self,20,6.06,-10.17,22.05,12,0.4614,-0.38,-16.74,18.49,14,0.9212
+v22e_rev_zero_oob_H12_self_100,v22d_fwd_overlap_H12_oracle,20,-12.96,-30.33,1.79,10,0.0952,11.7,0.65,25.54,7,0.0314
+v22e_fwd_overlap_H12_vcorr,v21e_unaligned_baseline,20,36.42,11.76,61.32,14,0.0028,-33.92,-53.09,-15.37,14,0.0002
+v22e_fwd_overlap_H12_vcorr,v22b_resnet50_unaligned_mppi,20,22.2,0.5,45.26,14,0.0456,-16.36,-36.82,2.13,11,0.0892
+v22e_fwd_overlap_H12_vcorr,v22d_fwd_overlap_H12_self,20,9.14,-8.39,28.26,11,0.3228,-2.08,-19.46,13.56,10,0.8198
+v22e_fwd_overlap_H12_vcorr,v22d_rev_zero_oob_H12_self,20,2.66,-12.93,20.13,9,0.7846,5.93,-10.11,21.8,7,0.4504
+v22e_fwd_overlap_H12_vcorr,v22d_fwd_overlap_H12_oracle,20,-16.36,-33.02,0.97,6,0.0634,18.01,-3.58,36.38,6,0.0954

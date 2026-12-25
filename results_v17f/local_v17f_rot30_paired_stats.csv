@@ -1,0 +1,7 @@
+slice,config_a,config_b,n_eps,mean_delta_ori_deg,ci95_ori_lo,ci95_ori_hi,mean_delta_ori_red_pct,ci95_red_lo,ci95_red_hi,a_wins,b_wins,boot_p_two_sided
+rot_30_all,ens3_sb43_b05_H8,ens3_sb43_b00_H8,30,-10.16,-20.99,-1.17,14.23,1.08,31.47,19,11,0.0036
+rot_30_all,ens3_sb43_b05_H8,ens3_sb43_b00_H12,30,-7.88,-18.27,1.05,10.44,-0.84,24.09,15,15,0.0902
+rot_30_all,ens3_sb43_b00_H8,ens3_sb43_b00_H12,30,2.29,-11.53,16.91,-3.8,-24.23,15.47,12,18,0.7316
+rot_20_fresh,ens3_sb43_b05_H8,ens3_sb43_b00_H8,20,-9.21,-22.28,-0.11,12.14,-0.76,33.17,13,7,0.0388
+rot_20_fresh,ens3_sb43_b05_H8,ens3_sb43_b00_H12,20,-11.44,-25.61,-0.12,13.25,-1.83,32.62,11,9,0.047
+rot_20_fresh,ens3_sb43_b00_H8,ens3_sb43_b00_H12,20,-2.24,-19.99,15.88,1.11,-24.19,25.57,9,11,0.7996

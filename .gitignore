@@ -31,3 +31,4 @@ Thumbs.db
 # Private local webcam clips (never commit raw video/frames)
 results_v9c/raw_clips/
 *.npz
+paper/paper_build_*.html

@@ -1,0 +1,3 @@
+arm,gt_shift_patch,ols_slope,clip_any_pct,ux_pos,uy_pos,ux_neg,uy_neg,vx_pos,vy_pos,vx_neg,vy_neg,mean_axis_mag
+v21c_ego_L4_l1_005,0.4286,0.4158,5.41,0.3456,0.0026,-0.337,0.0053,0.0063,0.3267,0.0075,-0.3241,0.3333
+v21c_ego_L4_l1_005_cf,0.4286,0.4158,5.41,0.355,0.0026,-0.348,0.0051,0.0057,0.3362,0.0063,-0.3342,0.3433

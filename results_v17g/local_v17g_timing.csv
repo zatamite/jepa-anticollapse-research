@@ -1,0 +1,3 @@
+config,mode,eps_ran,eval_sec,sec_per_ep
+obs_cent_H12b00_to_H8b05,obs_hadapt,30,424.1,14.14
+ens3_sb43_nRisk05_H12,nRisk_H12,30,530.0,17.67

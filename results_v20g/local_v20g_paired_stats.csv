@@ -1,0 +1,5 @@
+slice,n_eps,cfg_a,cfg_b,delta_ori_deg,ci95_ori_lo,ci95_ori_hi,a_ori_wins,p_ori_two_sided,delta_ori_red_pct,ci95_red_lo,ci95_red_hi,delta_dist_red_pct,ci95_dst_lo,ci95_dst_hi,a_dst_wins,p_dst_two_sided
+rot_30_all,30,L6_ens3_obs_cent40_OR_iou50_b00,L6_ens3_b00_H12,12.18,-5.24,31.08,5,0.1766,-15.88,-36.32,2.27,-12.74,-29.63,2.76,9,0.1126
+rot_30_all,30,L6_ens3_obs_cent40_OR_iou50_b00,L6_ens3_obs_cent40,-6.92,-25.02,11.66,13,0.4546,-0.85,-36.36,26.94,9.36,-2.69,21.28,15,0.1238
+standard_15,15,L6_ens3_obs_cent40_OR_iou50_b00,L6_ens3_b00_H12,-0.52,-3.4,1.9,7,0.7104,150.42,-2.19,452.08,-0.93,-3.39,1.24,6,0.4522
+standard_15,15,L6_ens3_obs_cent40_OR_iou50_b00,L6_ens3_obs_cent40,7.76,-4.33,22.41,9,0.2628,-784.01,-2405.65,47.0,-4.84,-12.53,0.63,5,0.1164

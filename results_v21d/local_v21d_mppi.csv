@@ -1,0 +1,4 @@
+controller,odom_mode,mppi_eval_sec,init_tip_dist_cm,final_tip_dist_cm,tip_dist_reduction_pct,final_joint_err_deg,mean_odom_err_patch
+v21d_cf_self_odom,self_odom,256.8,25.0,21.62,13.49,57.76,0.181
+v21d_cf_self_odom_120,self_odom_scale120,256.1,25.0,20.84,16.63,56.93,0.075
+v21d_cf_oracle_odom,oracle_odom,257.4,25.0,22.23,11.08,61.46,0.0

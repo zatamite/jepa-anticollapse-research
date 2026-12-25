@@ -1,0 +1,3 @@
+arm_mask,ctrl_int8,bg_int8,bg_to_ctrl_int8,ctrl_full12,bg_full12,bg_to_ctrl_full12,ctrl_far12,bg_far12,bg_to_ctrl_far12
+v22b_M_naive,0.5735,0.1354,0.2362,0.5619,0.1253,0.2231,0.5619,0.1085,0.193
+v22b_M_ego_res,0.4821,0.0311,0.0645,0.5123,0.0319,0.0622,0.5123,0.0176,0.0344

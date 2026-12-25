@@ -1,0 +1,5 @@
+controller,mode,mppi_eval_sec,init_tip_dist_cm,final_tip_dist_cm,tip_dist_reduction_pct,final_joint_err_deg,surviving_mgoal_mass,mean_cam_disp_patch,mean_odom_err_patch
+v22e_fwd_overlap_H12_self_100,fwd_overlap_self100,271.1,24.99,9.04,63.83,31.01,0.758,2.547,0.084
+v22e_rev_zero_oob_H12_self_100,rev_zero_oob_self100,272.0,24.99,10.14,59.45,35.79,0.712,2.474,0.092
+v22e_rev_zero_oob_H12_oracle,rev_zero_oob_oracle,273.4,24.99,11.77,52.92,40.52,0.702,2.432,0.0
+v22e_fwd_overlap_H12_vcorr,fwd_overlap_vcorr,276.3,24.99,11.44,54.22,42.1,0.79,2.613,2.233

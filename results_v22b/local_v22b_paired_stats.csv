@@ -1,0 +1,4 @@
+ctrl_a,ctrl_b,n_eps,delta_tip_red_pct,ci95_tip_lo,ci95_tip_hi,a_tip_wins,p_tip_two_sided,delta_joint_err_deg,ci95_jnt_lo,ci95_jnt_hi,a_jnt_wins,p_jnt_two_sided
+v22b_resnet50_unaligned_mppi,v21e_unaligned_baseline,20,14.22,-10.28,39.0,11,0.2526,-17.56,-37.39,2.27,14,0.0812
+v22b_resnet50_ego_comp_self_120,v21e_ego_comp_cent_self_120,20,26.7,10.35,43.86,15,0.0004,-10.91,-22.03,-0.1,15,0.0482
+v22b_resnet50_ego_comp_self_120,v21e_unaligned_baseline,20,16.55,-6.19,40.49,12,0.1654,-27.88,-48.41,-6.55,16,0.0138

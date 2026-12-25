@@ -1,0 +1,13 @@
+controller,arm,seed,mppi_eval_sec,init_spinner_err_deg,final_spinner_err_deg,min_spinner_err_deg,spinner_err_reduction_pct
+std_dinowm_raw,finger_6L_uniform,0,559.7,62.26,24.85,17.11,60.09
+uniform_cf_mppi,finger_6L_uniform,0,562.9,62.26,39.16,34.45,37.1
+cf_6L_mppi,finger_6L_cf_w1,0,562.9,62.26,41.93,35.16,32.65
+cf_loop2Lx4_mppi,finger_loop2Lx4_cf_w1,0,749.8,62.26,46.18,39.01,25.83
+std_dinowm_raw,finger_6L_uniform,1,557.4,62.26,34.13,23.3,45.19
+uniform_cf_mppi,finger_6L_uniform,1,562.7,62.26,43.21,35.84,30.59
+cf_6L_mppi,finger_6L_cf_w1,1,563.3,62.26,44.69,37.32,28.22
+cf_loop2Lx4_mppi,finger_loop2Lx4_cf_w1,1,750.3,62.26,45.58,41.64,26.8
+std_dinowm_raw,finger_6L_uniform,2,557.2,62.26,36.49,25.04,41.39
+uniform_cf_mppi,finger_6L_uniform,2,563.0,62.26,39.08,35.0,37.22
+cf_6L_mppi,finger_6L_cf_w1,2,563.8,62.26,28.34,25.57,54.48
+cf_loop2Lx4_mppi,finger_loop2Lx4_cf_w1,2,750.7,62.26,42.65,35.87,31.49

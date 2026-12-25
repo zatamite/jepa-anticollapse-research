@@ -1,0 +1,16 @@
+suite,config,ep,init_block_dist,final_block_dist,init_ori_err_deg,final_ori_err_deg,ori_err_reduction_pct,mean_H,mean_disagree
+standard_15,L6_ens3_obs_cent40,0,1.9659,0.0503,63.83,8.81,86.2,9.2,0.0584
+standard_15,L6_ens3_obs_cent40,1,0.7283,0.0943,60.49,3.9,93.55,8.4,0.06681
+standard_15,L6_ens3_obs_cent40,2,1.5105,0.0377,0.68,0.02,97.61,8.6,0.07213
+standard_15,L6_ens3_obs_cent40,3,1.2457,0.4358,107.42,71.02,33.89,8.8,0.05711
+standard_15,L6_ens3_obs_cent40,4,1.4791,0.3008,14.63,7.43,49.21,8.4,0.07403
+standard_15,L6_ens3_obs_cent40,5,1.26,0.0349,19.78,2.74,86.14,8.4,0.07595
+standard_15,L6_ens3_obs_cent40,6,0.7962,0.6218,98.72,50.03,49.32,9.4,0.05494
+standard_15,L6_ens3_obs_cent40,7,1.7738,1.6508,34.23,32.37,5.44,9.4,0.04872
+standard_15,L6_ens3_obs_cent40,8,1.2693,0.2595,78.85,5.04,93.61,9.4,0.07381
+standard_15,L6_ens3_obs_cent40,9,1.4334,0.0702,113.14,5.44,95.19,8.6,0.0766
+standard_15,L6_ens3_obs_cent40,10,1.2632,0.3249,9.28,137.01,-1376.23,8.6,0.05251
+standard_15,L6_ens3_obs_cent40,11,2.5391,0.0288,12.35,0.44,96.4,9.2,0.04727
+standard_15,L6_ens3_obs_cent40,12,1.2006,0.1619,8.66,9.23,-6.58,8.2,0.05931
+standard_15,L6_ens3_obs_cent40,13,0.7618,0.1854,140.73,21.33,84.85,9.0,0.05562
+standard_15,L6_ens3_obs_cent40,14,2.004,0.0758,66.27,13.48,79.66,8.8,0.0741

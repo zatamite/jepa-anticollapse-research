@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "From Collapse to 3D Articulated Control: Foveated, Weight-Tied Looped, and Distractor-Immune Visual JEPA World Models (v1-v18b)"
+title: "Distractor-Immune Visual JEPA World Models: From Collapse to Moving-Camera 3D Control (v1-v22G)"
 message: "If you use this research, code, or empirical benchmarks, please cite it using the metadata below."
 type: software
 authors:
@@ -9,39 +9,35 @@ repository-code: "https://github.com/zatamite/jepa-anticollapse-research"
 url: "https://github.com/zatamite/jepa-anticollapse-research"
 doi: "10.5281/zenodo.25582815"
 license: MIT
-version: "3.0.0"
-date-released: "2026-12-24"
+version: "4.0.0"
+date-released: "2026-12-25"
 keywords:
   - JEPA
   - world models
   - DINOv2
+  - ResNet-50
   - anti-collapse
-  - SIGReg
   - counterfactual action controllability
-  - foveated world models
+  - moving camera robotics
   - weight-tied looping
   - MuJoCo
   - dm_control
   - PushT
-  - visual model predictive control
   - MPPI
 abstract: >
-  A 24-version, falsification-first empirical study (v1-v18b) of action-conditioned
-  visual JEPA world models under heavy background drift, unseen panning natural photos,
-  same-color moving decoy distractors, and 3D articulated robotic control. Builds on
-  v2.0.0's 6.1x drift elimination (v9B-2), zero-supervision Counterfactual Action-
-  Controllability M(F) = Var_a[P(F, a)] (5.21 deg Step-5 torque, v14), 24x same-color
-  decoy rejection and +23.60 pts CEM under unseen panning photos (v15B), and 3/3 pass
-  H=12 terminal MPPI reorientation (v16, 88.73% standard PushT record) with three
-  Phase 3 breakthroughs: (1) Two-Stream Foveated JEPA (v17, 244 vs 576 tokens) setting
-  an all-time PushT rotation_stress_10 record (76.03% / 19.35 deg at 2.81x MPPI speed,
-  with pooled 12x12 running 4.73x faster; seam audit falsifying paste-seam artifacts),
-  (2) Weight-Tied Looping (v17B-D, 1.67M params = 2.58x smaller than 6L) beating untied
-  6L on 3-seed rotation_stress_10 at K=4 (62.06% / 30.63 deg, 3/3 pass vs 58.89% 2/3)
-  and matching speed within 8% at K=3 with 3.3x tighter seed SD (57.18% +/- 5.92%,
-  3/3 pass) while bounding naive adaptive early exit and 3-seed cost averaging, and
-  (3) Multi-Domain 3D MuJoCo dm_control reacher-hard transfer over unseen panning real
-  photos (v18/v18B, 0.0417 bg_to_ctrl ratio, 0.9306 Tip R2 / 0.9049 Joint R2,
-  +31.26 pts MPPI vs raw DINO-WM, honest 64.18% Gate 3B near-miss on v18 vs 77.97% /
-  19.01 deg 3/3 on fresh heldout_fresh_12, and clean falsification of unconditional
-  latent-velocity braking at -11.07 pts).
+  A 48-version, falsification-first empirical study (v1-v22G) plus 22 multi-core CPU
+  theory and hardware stress audits asking what actually works — and what fails — when
+  teaching action-conditioned visual JEPA world models to ignore chaotic real-world
+  backgrounds, spinning same-color decoys, and moving cameras across 2D pushing (PushT)
+  and 3D articulated robotic control (MuJoCo reacher-hard, cartpole-swingup,
+  finger-turn_hard). We report both clear leveraged wins (84.4% PushT rot_30 adaptive
+  ensemble, 48.8% real-photo + 2-decoy rot_30 pass, 78.0% / 77.0% looped 2.04M on
+  50-goal real-photo 3D reacher-hard, and a moving-camera Goldilocks breakthrough
+  swapping DINOv2 for strictly-local ResNet-50 Stage 3 + peak-overlap cost + exact
+  1.00x neural odometry to lift zero-oracle moving-camera 3D control from 8.3% frozen
+  to 63.8% s0 / 70.7% s1 with 11x cleaner masks) and honestly pruned dead ends (L6+L4
+  fusion, P=28 phase-locking, shallow ConvNeXt-Tiny S2, pixel phase-correlation under
+  independent background pan, dense OOB penalties, unconditional latent braking, diverged
+  seed poisoning, and 1-step M_1(F) scope limits on cartpole-swingup and rare-contact
+  finger-turn_hard). Across m=28 exact-p tests, 14/28 survive BH-FDR q<0.05 and 7/28
+  survive Holm-Bonferroni FWER p<0.05.

@@ -1,0 +1,5 @@
+run_name,cost_mode,seed,mppi_eval_sec,block_dist_reduction_pct,final_ori_err_deg,ori_err_reduction_pct
+L4_raw_L1_parity,raw,0,140.7,14.1,78.91,20.15
+L4_blur_early_sharp_late,blur_early_sharp_late,0,141.9,38.24,76.28,22.81
+L4_blur_early_sharp_late,blur_early_sharp_late,1,141.4,33.58,79.26,19.8
+L4_blur_early_sharp_late,blur_early_sharp_late,2,142.2,51.89,82.31,16.71

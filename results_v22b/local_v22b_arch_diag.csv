@@ -1,0 +1,4 @@
+backbone,arm_far12_bleed_ratio,shift_12_8_mse,shift_20_16_mse
+dinov2_L4,0.0539,0.02552,0.03011
+convnext_tiny_S2,0.00165,0.00266,0.00266
+resnet50_S3,0.02365,0.00791,0.00839

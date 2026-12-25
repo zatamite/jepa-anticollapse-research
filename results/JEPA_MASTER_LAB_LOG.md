@@ -1,9 +1,9 @@
 # JEPA Anti-Collapse Research — Master Lab Log
 
-**Last Synced:** 2026-12-24 14:16  
+**Last Synced:** 2026-12-25 16:56  
 **GitHub Repo (Private):** https://github.com/zatamite/jepa-anticollapse-research  
 **Google Drive Folder:** https://drive.google.com/drive/folders/14YvJqVfmSd9zXbTTq5s-SA8NaF4qSiGb  
-**Versions Included:** v1, v2, v3, v4, v5, v6, v7, v8, v9a, v9b, v9b2, v9c, v10, v11, v12, v13, v14, v15, v15b, v16, v17, v17b, v18, v18b
+**Versions Included:** v1, v2, v3, v4, v5, v6, v7, v8, v9a, v9b, v9b2, v9c, v10, v11, v12, v13, v14, v15, v15b, v16, v17, v17b, v17e, v17f, v17g, v17h, v18, v18b, v19, v20, v20b, v20c, v20d, v20e, v20f, v20g, v21, v21b, v21c, v21d, v21e, v22a, v22b, v22c, v22d, v22e, v22f, v22g
 
 ---
 ## [V1] Source: `results/LAB_NOTE.md`
@@ -1916,6 +1916,85 @@ Both follow-ups reused the exact saved `v17b_looped_2L_x4_seed{0,1,2}.pt` checkp
 
 ---
 
+## [V17E] Source: `results_v17e/LAB_NOTE_v17e.md`
+
+# v17E — Risk-Averse Same-Budget Ensemble MPPI (Push-T rot_10)
+
+**Verdict:** KEEP (Motivated v17F rot_30)
+
+Isolated `beta_risk` vs horizon `H` on frozen `3 x v17b_looped_2L_x4` (`5.01M` total, `43x3=129` rollouts). `ens3_sb43_b05_H8` (`72.45% / 22.24°`, median `4.63°`) beat `b00_H8` (`57.50% / 34.31°`, `+14.95 pts`) and matched `b00_H12` (`71.53% / 22.98°`) at `1.47x` faster runtime. Raw unnormalized `beta_risk` at `H=12` over-penalized contact disagreement.
+
+---
+
+## [V17F] Source: `results_v17f/LAB_NOTE_v17f.md`
+
+# v17F — Paired rot_30 Statistical Lock for Risk-Averse Ensemble
+
+**Verdict:** STATISTICALLY LOCKED WIN (p = 0.0036)
+
+Expanded `v17E` to `rot_30` (`rot_10` `rng=9090` + `20` fresh `rng=19090`). `ens3_sb43_b05_H8` hit **`82.64% / 14.49°`** (`1/30` blow-ups, `Ep 6` only) vs `b00_H8` (`-10.16°`, `95% CI [-20.99°, -1.17°]`, **`p = 0.0036`**, `19/30` wins) and beat `b00_H12` (`73.20% / 22.37°`, `3/30` blow-ups). On `rot_20_fresh`, `b05_H8` hit **`87.49% / 10.61°` (`0/20` blow-ups)**.
+
+| slice | config | n_eps | block_dist_reduction_pct | mean_ori_deg | median_ori_deg | p90_ori_deg | ori_err_reduction_pct | solved_le15_pct | catastrophic_ge60_cnt | mean_ens_cost_std |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rot_10_v17e | ens3_sb43_b00_H12 | 10 | 84.42 | 22.98 | 7.57 | 48.38 | 71.53 | 60.0 | 1 | 0.3361 |
+| rot_10_v17e | ens3_sb43_b05_H8 | 10 | 88.57 | 22.24 | 4.63 | 30.99 | 72.45 | 80.0 | 1 | 0.2549 |
+| rot_10_v17e | ens3_sb43_b00_H8 | 10 | 83.38 | 34.31 | 10.7 | 112.59 | 57.5 | 60.0 | 2 | 0.2669 |
+| rot_20_fresh | ens3_sb43_b00_H12 | 20 | 88.4 | 22.06 | 10.41 | 59.92 | 73.99 | 75.0 | 2 | 0.2966 |
+| rot_20_fresh | ens3_sb43_b05_H8 | 20 | 77.46 | 10.61 | 8.67 | 17.89 | 87.49 | 75.0 | 0 | 0.2286 |
+| rot_20_fresh | ens3_sb43_b00_H8 | 20 | 76.76 | 19.82 | 9.12 | 46.51 | 76.63 | 70.0 | 2 | 0.2305 |
+| rot_30_all | ens3_sb43_b00_H12 | 30 | 87.18 | 22.37 | 9.54 | 59.92 | 73.2 | 70.0 | 3 | 0.3098 |
+| rot_30_all | ens3_sb43_b05_H8 | 30 | 80.85 | 14.49 | 7.24 | 17.89 | 82.64 | 76.7 | 1 | 0.2374 |
+| rot_30_all | ens3_sb43_b00_H8 | 30 | 78.78 | 24.65 | 9.66 | 90.87 | 70.46 | 66.7 | 4 | 0.2426 |
+| rot_30_near_mid | ens3_sb43_b00_H12 | 23 | 82.99 | 19.68 | 8.65 | 55.41 | 73.78 | 69.6 | 2 | 0.2853 |
+| rot_30_near_mid | ens3_sb43_b05_H8 | 23 | 83.86 | 8.63 | 6.09 | 15.44 | 88.51 | 82.6 | 0 | 0.2286 |
+| rot_30_near_mid | ens3_sb43_b00_H8 | 23 | 84.9 | 13.09 | 7.7 | 19.22 | 82.56 | 78.3 | 1 | 0.2358 |
+| rot_30_far | ens3_sb43_b00_H12 | 7 | 92.19 | 31.18 | 14.19 | 74.45 | 71.89 | 71.4 | 1 | 0.3903 |
+| rot_30_far | ens3_sb43_b05_H8 | 7 | 77.27 | 33.74 | 13.62 | 79.86 | 69.59 | 57.1 | 1 | 0.2662 |
+| rot_30_far | ens3_sb43_b00_H8 | 7 | 71.48 | 62.62 | 23.59 | 132.64 | 43.56 | 28.6 | 3 | 0.265 |
+
+---
+
+## [V17G] Source: `results_v17g/LAB_NOTE_v17g.md`
+
+# v17G — Zero-GT Observable Adaptive Horizon (obs_cent32) & nRisk05 on rot_30
+
+**Verdict:** KEEP (Improved Dist & p=0.0134 vs H=12)
+
+Tested Mac Priority #14's zero-GT-physics `obs_cent_H12b00_to_H8b05` (`thresh=3.2p`, `mean_H=9.35`) and Priority #10's `ens3_sb43_nRisk05_H12`. `obs_cent32` locked a win over `b00_H12` (`-4.82°`, `p = 0.0134`, `22-7`), won #1 block distance (`88.15%`), and fixed `H=12` raw risk collapse (`77.32% / 18.92°`), though `Ep 6` remained `115-120°`.
+
+| slice | config | n_eps | mean_H | block_dist_reduction_pct | mean_ori_deg | median_ori_deg | p90_ori_deg | ori_err_reduction_pct | solved_le15_pct | catastrophic_ge60_cnt | ep6_ori_deg | mean_ens_cost_std |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rot_10_v17e | ens3_sb43_b00_H12 | 10 | 12.0 | 84.42 | 22.98 | 7.57 | 48.38 | 71.53 | 60.0 | 1 | 117.21 | 0.3361 |
+| rot_10_v17e | ens3_sb43_b05_H8 | 10 | 8.0 | 88.57 | 22.24 | 4.63 | 30.99 | 72.45 | 80.0 | 1 | 169.27 | 0.2549 |
+| rot_10_v17e | ens3_sb43_b00_H8 | 10 | 8.0 | 83.38 | 34.31 | 10.7 | 112.59 | 57.5 | 60.0 | 2 | 167.02 | 0.2669 |
+| rot_10_v17e | obs_cent_H12b00_to_H8b05 | 10 | 9.26 | 85.33 | 25.14 | 13.59 | 54.45 | 68.85 | 50.0 | 1 | 119.89 | 0.2825 |
+| rot_10_v17e | ens3_sb43_nRisk05_H12 | 10 | 12.0 | 84.31 | 23.33 | 8.68 | 48.71 | 71.1 | 70.0 | 1 | 114.99 | 0.3286 |
+| rot_20_fresh | ens3_sb43_b00_H12 | 20 | 12.0 | 88.4 | 22.06 | 10.41 | 59.92 | 73.99 | 75.0 | 2 | nan | 0.2966 |
+| rot_20_fresh | ens3_sb43_b05_H8 | 20 | 8.0 | 77.46 | 10.61 | 8.67 | 17.89 | 87.49 | 75.0 | 0 | nan | 0.2286 |
+| rot_20_fresh | ens3_sb43_b00_H8 | 20 | 8.0 | 76.76 | 19.82 | 9.12 | 46.51 | 76.63 | 70.0 | 2 | nan | 0.2305 |
+| rot_20_fresh | obs_cent_H12b00_to_H8b05 | 20 | 9.4 | 89.39 | 13.75 | 5.71 | 25.17 | 83.79 | 75.0 | 1 | nan | 0.2573 |
+| rot_20_fresh | ens3_sb43_nRisk05_H12 | 20 | 12.0 | 87.99 | 16.72 | 9.74 | 35.11 | 80.28 | 75.0 | 1 | nan | 0.2998 |
+
+---
+
+## [V17H] Source: `results_v17h/LAB_NOTE_v17h.md`
+
+# v17H — Tuned Adaptive Horizon (obs_cent40 + nRisk05 Far -> b05_H8 Near)
+
+**Verdict:** ALL-TIME SYNTHETIC PUSH-T RECORD (p = 0.0336)
+
+Combined `thresh=4.0p` with normalized risk at `H=12` far -> `b05_H8` near/mid (`mean_H=9.10`, zero GT physics).
+- **`rot_10 = 84.32% / 12.66°` (`0/10` blow-ups; `Ep 6` crushed `169.3° -> 16.20°`!)**
+- **`rot_30 = 84.37% / 13.04°` (`p90=18.75°`, `87.61%` dist)** — paired vs `b00_H12`: **`-9.33° [-20.65°, -0.52°]`, `p = 0.0336`**, `20-10`.
+
+| slice | config_a | config_b | n_eps | mean_delta_ori_deg | ci95_ori_lo | ci95_ori_hi | mean_delta_ori_red_pct | ci95_red_lo | ci95_red_hi | a_wins | b_wins | boot_p_two_sided |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rot_30_all | obs_cent40_H12nRisk05_to_H8b05 | ens3_sb43_b05_H8 | 30 | -1.45 | -15.09 | 9.31 | 0.32 | -9.78 | 11.62 | 14 | 16 | 0.8888 |
+| rot_30_all | obs_cent40_H12nRisk05_to_H8b05 | ens3_sb43_b00_H12 | 30 | -9.33 | -20.65 | -0.52 | 10.76 | 0.92 | 24.09 | 20 | 10 | 0.0336 |
+| rot_30_all | obs_cent40_H12nRisk05_to_H8b05 | obs_cent_H12b00_to_H8b05 | 30 | -4.51 | -14.33 | 3.16 | 4.7 | -2.84 | 14.42 | 14 | 16 | 0.3164 |
+
+---
+
 ## [V18] Source: `results_v18/LAB_NOTE_v18.md`
 
 # LAB_NOTE_v18.md — First Multi-Domain 3D Proof: Zero-Supervision `M(F)` Transfers to MuJoCo `reacher-hard` Over Unseen Panning Real Photos (`bg_to_ctrl = 0.042`, `Tip R² = 0.931`, `+31.3 pts` MPPI vs. Raw DINO-WM; `64.2%` vs. `65.0%` Gate Near-Miss)
@@ -2093,3 +2172,373 @@ Even while cleanly falsifying `latent_brake`, the anti-overfitting `heldout_fres
 - `12` goals × `1` arm (`144` tok, `H=10` MPPI): **`63.9s` (`5.33s`/goal on A100 — `2.40×` faster than L4's `12.81s`/goal)**
 - `20` goals × `1` arm: **`106.9s` (`1.78m`/seed)**
 - Total `v18B` evaluation compute (132 total goals, zero training): **`~9.6 min`** on A100.
+
+---
+
+## [V19] Source: `results_v19/LAB_NOTE_v19.md`
+
+# v19 — Overnight 3-Domain 3D MuJoCo Suite (Unseen Real Panning Photos, 3 Seeds)
+
+**Verdict:** MIXED / DEFINING SCOPE LAW (Reacher-50 PASS; Cartpole & Finger Limits)
+
+Tested the exact `v18` zero-supervision recipe across three distinct 3D `dm_control` domains on unseen panning photos (3 seeds each, Colab L4):
+- **`reacher-hard` (50 unseen goals):** **PASS** (`cf_6L` **`77.96% / 4.87 cm / 17.50°`**, `cf_loop2Lx3` **`2.04M` `76.97% / 2.52 cm min`**, `cf_loop2Lx4` `76.17%` vs raw `35.75% / 14.19 cm` -> **`+42.21 pts`**).
+- **`cartpole-swingup`:** **SCOPE LIMIT (`0.0%` swing-up).** Strong open-loop (`pole_r2_h5 = 0.904-0.908`, `bg_to_ctrl = 0.062-0.067`) yet short-horizon pixel MPPI parks at bottom (`raw=8.91%`, `cf_6L=2.63%`, `loop2Lx4=2.47%` upright). Mac #20 proved multi-step `M_H(F)` + `T_look >= 1.20-2.00 s` cures it.
+- **`finger-turn_hard`:** **SCOPE LIMIT (Passive-object blind spot).** 1-step `M_1(F)` isolates the finger (`0.46`) while erasing the rare-contact passive spinner (`0.006-0.008 < BG!`). `std_dinowm_raw` (**`48.89 ± 9.88%`**) beat `cf_6L` (`38.45 ± 14.06%`), `uniform_cf` (`34.97 ± 3.79%`, `-13.92 pts`), and `cf_loop2Lx4` (`28.04 ± 3.03%`).
+
+### reacher-hard (50 goals)
+| controller | params_M | n_loops | seed | n_goals | mppi_eval_sec | init_tip_dist_cm | final_tip_dist_cm | min_tip_dist_cm | tip_dist_reduction_pct | final_joint_err_deg |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| std_dinowm_raw | 4.684 | 1 | 0 | 50 | 621.6 | 22.08 | 15.89 | 8.6 | 28.07 | 59.46 |
+| cf_6L_mppi | 4.684 | 1 | 0 | 50 | 627.8 | 22.08 | 5.94 | 3.78 | 73.1 | 20.84 |
+| cf_loop2Lx4_mppi | 2.038 | 4 | 0 | 50 | 837.2 | 22.08 | 6.06 | 3.94 | 72.55 | 22.39 |
+| cf_loop2Lx3_mppi | 2.038 | 3 | 0 | 50 | 650.1 | 22.08 | 5.02 | 2.88 | 77.27 | 21.44 |
+| std_dinowm_raw | 4.684 | 1 | 1 | 50 | 621.3 | 22.08 | 14.0 | 6.54 | 36.6 | 48.86 |
+| cf_6L_mppi | 4.684 | 1 | 1 | 50 | 627.8 | 22.08 | 4.2 | 2.17 | 80.99 | 14.76 |
+| cf_loop2Lx4_mppi | 2.038 | 4 | 1 | 50 | 838.1 | 22.08 | 5.23 | 2.85 | 76.32 | 19.24 |
+| cf_loop2Lx3_mppi | 2.038 | 3 | 1 | 50 | 650.9 | 22.08 | 5.64 | 2.78 | 74.46 | 21.61 |
+| std_dinowm_raw | 4.684 | 1 | 2 | 50 | 620.8 | 22.08 | 12.68 | 5.52 | 42.58 | 43.22 |
+| cf_6L_mppi | 4.684 | 1 | 2 | 50 | 627.8 | 22.08 | 4.47 | 2.08 | 79.78 | 16.9 |
+| cf_loop2Lx4_mppi | 2.038 | 4 | 2 | 50 | 837.2 | 22.08 | 4.5 | 2.34 | 79.64 | 19.17 |
+| cf_loop2Lx3_mppi | 2.038 | 3 | 2 | 50 | 649.8 | 22.08 | 4.6 | 1.9 | 79.17 | 17.86 |
+
+### cartpole-swingup
+| controller | arm | seed | mppi_eval_sec | final10_upright_pct | peak_cos_theta | swingup_success_pct |
+| --- | --- | --- | --- | --- | --- | --- |
+| std_dinowm_raw | cartpole_6L_uniform | 0 | 519.7 | 10.45 | -0.6111 | 0.0 |
+| cf_6L_mppi | cartpole_6L_cf_w1 | 0 | 521.5 | 2.22 | -0.898 | 0.0 |
+| cf_loop2Lx4_mppi | cartpole_loop2Lx4_cf_w1 | 0 | 699.6 | 3.71 | -0.8831 | 0.0 |
+| std_dinowm_raw | cartpole_6L_uniform | 1 | 517.4 | 9.15 | -0.6442 | 0.0 |
+| cf_6L_mppi | cartpole_6L_cf_w1 | 1 | 522.3 | 2.02 | -0.9211 | 0.0 |
+| cf_loop2Lx4_mppi | cartpole_loop2Lx4_cf_w1 | 1 | 699.5 | 2.83 | -0.8858 | 0.0 |
+| std_dinowm_raw | cartpole_6L_uniform | 2 | 517.7 | 7.14 | -0.7774 | 0.0 |
+| cf_6L_mppi | cartpole_6L_cf_w1 | 2 | 521.0 | 3.66 | -0.869 | 0.0 |
+| cf_loop2Lx4_mppi | cartpole_loop2Lx4_cf_w1 | 2 | 699.8 | 0.86 | -0.9418 | 0.0 |
+
+### finger-turn_hard
+| controller | arm | seed | mppi_eval_sec | init_spinner_err_deg | final_spinner_err_deg | min_spinner_err_deg | spinner_err_reduction_pct |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| std_dinowm_raw | finger_6L_uniform | 0 | 559.7 | 62.26 | 24.85 | 17.11 | 60.09 |
+| uniform_cf_mppi | finger_6L_uniform | 0 | 562.9 | 62.26 | 39.16 | 34.45 | 37.1 |
+| cf_6L_mppi | finger_6L_cf_w1 | 0 | 562.9 | 62.26 | 41.93 | 35.16 | 32.65 |
+| cf_loop2Lx4_mppi | finger_loop2Lx4_cf_w1 | 0 | 749.8 | 62.26 | 46.18 | 39.01 | 25.83 |
+| std_dinowm_raw | finger_6L_uniform | 1 | 557.4 | 62.26 | 34.13 | 23.3 | 45.19 |
+| uniform_cf_mppi | finger_6L_uniform | 1 | 562.7 | 62.26 | 43.21 | 35.84 | 30.59 |
+| cf_6L_mppi | finger_6L_cf_w1 | 1 | 563.3 | 62.26 | 44.69 | 37.32 | 28.22 |
+| cf_loop2Lx4_mppi | finger_loop2Lx4_cf_w1 | 1 | 750.3 | 62.26 | 45.58 | 41.64 | 26.8 |
+| std_dinowm_raw | finger_6L_uniform | 2 | 557.2 | 62.26 | 36.49 | 25.04 | 41.39 |
+| uniform_cf_mppi | finger_6L_uniform | 2 | 563.0 | 62.26 | 39.08 | 35.0 | 37.22 |
+| cf_6L_mppi | finger_6L_cf_w1 | 2 | 563.8 | 62.26 | 28.34 | 25.57 | 54.48 |
+| cf_loop2Lx4_mppi | finger_loop2Lx4_cf_w1 | 2 | 750.7 | 62.26 | 42.65 | 35.87 | 31.49 |
+
+---
+
+## [V20] Source: `results_v20/LAB_NOTE_v20.md`
+
+# v20 — Push-T Real Panning Photos + 2 Spinning Orange Decoys (Colab L4, 3 Seeds)
+
+**Verdict:** PARTIAL (U1 PASS, std_15 +22.6 pts; Single-Seed U3 FAIL)
+
+Tested frozen `DINOv2` `L4` vs `L6` (`w_floor=1.0`, `6L` & looped) on real panning photos + 2 spinning same-color orange decoys.
+- Gate U1 `12/12 PASS` (`decoy [0.125, 0.145]`, `bg [0.030, 0.033]`).
+- `standard_15`: `L4_6L` **`79.59%`** vs `L6_6L` `66.52%` vs raw `57.04%`.
+- `rotation_stress_10`: single models failed `<40%` (`L6_6L` `33.44%`, `L4_6L` `14.64%`).
+
+| suite | controller | seed | mppi_eval_sec | avg_loops | block_dist_reduction_pct | final_ori_err_deg | ori_err_reduction_pct |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| standard_15 | std_dinowm_raw | 0 | 219.6 | 1.0 | 52.16 | 58.82 | -6.42 |
+| standard_15 | L6_cf_w1_6L | 0 | 221.8 | 1.0 | 63.48 | 54.32 | 1.71 |
+| standard_15 | L4_cf_w1_6L | 0 | 221.9 | 1.0 | 84.94 | 30.96 | 43.98 |
+| standard_15 | L4_mixed_loop_x4 | 0 | 298.6 | 4.0 | 79.43 | 44.67 | 19.18 |
+| standard_15 | L4_mixed_loop_adaptive | 0 | 191.1 | 2.296 | 70.42 | 46.63 | 15.64 |
+| standard_15 | std_dinowm_raw | 1 | 219.9 | 1.0 | 52.82 | 39.96 | 27.7 |
+| standard_15 | L6_cf_w1_6L | 1 | 221.8 | 1.0 | 73.91 | 46.68 | 15.54 |
+| standard_15 | L4_cf_w1_6L | 1 | 221.9 | 1.0 | 76.34 | 36.4 | 34.14 |
+| standard_15 | L4_mixed_loop_x4 | 1 | 298.3 | 4.0 | 71.69 | 38.16 | 30.96 |
+| standard_15 | L4_mixed_loop_adaptive | 1 | 188.8 | 2.259 | 72.56 | 49.97 | 9.6 |
+| standard_15 | std_dinowm_raw | 2 | 219.9 | 1.0 | 66.14 | 35.26 | 36.2 |
+| standard_15 | L6_cf_w1_6L | 2 | 221.8 | 1.0 | 62.16 | 57.76 | -4.49 |
+
+---
+
+## [V20B] Source: `results_v20b/LAB_NOTE_v20b.md`
+
+# v20B — L4 Blur-Early/Sharp-Late Zero-Retrain Fix (Mac #12)
+
+**Verdict:** PRUNED (Modest +5.1 pts, Still < L6)
+
+Applied Mac Priority #12's `sigma=0.85, t_switch=8` smoothing to frozen `v20_L4_6L`. Lifted `L4` from `14.64 ± 10.78%` to `19.77 ± 3.05%` (`3.5x` tighter SD) — still far behind `L6_6L` (`33.44%`).
+
+---
+
+## [V20C] Source: `results_v20c/LAB_NOTE_v20c.md`
+
+# v20C — Same-Budget Risk-Averse Ensemble MPPI on Real Photos + 2 Decoys (rot_10)
+
+**Verdict:** KEEP (Flipped Gate U3 to PASS: 44.06%)
+
+`L6_ens3_b00_H12` (`43x3=129` rollouts) flipped Gate U3 (`>=40%`) to **PASS: `44.06% / 55.28°`, `56.75%` dist** vs `L6_b05_H8` `34.93%`, `L6_b00_H8` `32.56%`, `L4_ens3_H12` `31.22%`, `L4_b05_H8` `12.56%`.
+
+---
+
+## [V20D] Source: `results_v20d/LAB_NOTE_v20d.md`
+
+# v20D — Real-Video L6 Ensemble Validation (rot_30 Paired + standard_15)
+
+**Verdict:** KEEP (Production Default for Real Video)
+
+Validated `L6_ens3_b00_H12` across paired `rot_30` (`rot_10` + `20` fresh `rng=20262091`) + `standard_15`:
+- **`rot_30_all`: `48.79% / 43.47°` (`18.76°` med, `53.3% <=20°`, `53.38%` dist — Gate U3 PASS)** vs `L6_single_rot3` `41.19% / 49.92°`.
+- **`standard_15`: `75.36%` dist (`32.84°` mean / `12.46°` med)**, up `+8.84 pts` over single `L6`.
+
+| slice | config | n_eps | block_dist_reduction_pct | mean_ori_deg | median_ori_deg | ori_err_reduction_pct | solved_le20_pct | gate_u3_pass |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rot_10_v20c | L6_single_rot3 | 10 | 38.54 | 74.86 | 91.25 | 24.25 | 40.0 | False |
+| rot_10_v20c | L6_ens3_b00_H12 | 10 | 56.75 | 55.28 | 51.3 | 44.06 | 40.0 | True |
+| rot_20_fresh | L6_single_rot3 | 20 | 45.24 | 37.46 | 20.25 | 51.93 | 50.0 | True |
+| rot_20_fresh | L6_ens3_b00_H12 | 20 | 51.52 | 37.57 | 13.39 | 51.79 | 60.0 | True |
+| rot_30_all | L6_single_rot3 | 30 | 42.85 | 49.92 | 26.85 | 41.19 | 46.7 | True |
+| rot_30_all | L6_ens3_b00_H12 | 30 | 53.38 | 43.47 | 18.76 | 48.79 | 53.3 | True |
+| standard_15 | L6_ens3_b00_H12 | 15 | 75.36 | 32.84 | 12.46 | 40.59 | 60.0 | False |
+
+---
+
+## [V20E] Source: `results_v20e/LAB_NOTE_v20e.md`
+
+# v20E — Equal-Weight Cross-Depth L6+L4 Consensus (rot_30 + std_15)
+
+**Verdict:** PRUNED / FALSIFIED (p = 0.0074 Regression)
+
+Mixing 50% L4 + 50% L6 poisoned real-video rotation: `rot_30_all` collapsed **`48.79% -> 13.88%`** (`+29.63°`, **`p = 0.0074`**, `8/30` wins; dist `-18.26 pts`, `p = 0.0056`). Mac #18 proved no cross-depth fusion rule beats pure `L6_ens3` under heavy-tailed L4 background spikes.
+
+| slice | config | n_eps | block_dist_reduction_pct | mean_ori_deg | median_ori_deg | ori_err_reduction_pct | solved_le20_pct | gate_u3_pass |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rot_10_v20c | L6_single_rot3 | 10 | 38.54 | 74.86 | 91.25 | 24.25 | 40.0 | False |
+| rot_10_v20c | L6_ens3_b00_H12 | 10 | 56.75 | 55.28 | 51.3 | 44.06 | 40.0 | True |
+| rot_10_v20c | cross_L6_L4 | 10 | 55.0 | 76.88 | 74.95 | 22.2 | 30.0 | False |
+| rot_20_fresh | L6_single_rot3 | 20 | 45.24 | 37.46 | 20.25 | 51.93 | 50.0 | True |
+| rot_20_fresh | L6_ens3_b00_H12 | 20 | 51.52 | 37.57 | 13.39 | 51.79 | 60.0 | True |
+| rot_20_fresh | cross_L6_L4 | 20 | 34.37 | 71.21 | 49.26 | 8.61 | 35.0 | False |
+| rot_30_all | L6_single_rot3 | 30 | 42.85 | 49.92 | 26.85 | 41.19 | 46.7 | True |
+| rot_30_all | L6_ens3_b00_H12 | 30 | 53.38 | 43.47 | 18.76 | 48.79 | 53.3 | True |
+| rot_30_all | cross_L6_L4 | 30 | 41.72 | 73.1 | 59.28 | 13.88 | 33.3 | False |
+| standard_15 | L6_ens3_b00_H12 | 15 | 75.36 | 32.84 | 12.46 | 40.59 | 60.0 | False |
+| standard_15 | cross_L6_L4 | 15 | 79.04 | 33.65 | 14.87 | 39.12 | 66.7 | False |
+
+---
+
+## [V20F] Source: `results_v20f/LAB_NOTE_v20f.md`
+
+# v20F — Real-Video Transfer of v17H obs_cent40 Adaptive Horizon
+
+**Verdict:** PRUNED FOR ROTATION (New std_15 Record 79.59%)
+
+Set a new real-video **`standard_15` record (`79.59%` dist, `24.55°` mean / `8.81°` med ori)**, yet regressed `rot_30_all` from `48.79% -> 26.29%` (`+19.10°`, `p = 0.0508`; dist `-22.10 pts`, `p = 0.0020`). Root cause: centroid-only `d_cent<=4.0p` drops `H` prematurely on rotated-in-place blocks AND `nRisk05` hurt real-video `L6`.
+
+| slice | config | n_eps | block_dist_reduction_pct | mean_ori_deg | median_ori_deg | ori_err_reduction_pct | solved_le20_pct | gate_u3_pass | mean_H |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rot_10_v20c | L6_single_rot3 | 10 | 38.54 | 74.86 | 91.25 | 24.25 | 40.0 | False | 12.0 |
+| rot_10_v20c | L6_ens3_b00_H12 | 10 | 56.75 | 55.28 | 51.3 | 44.06 | 40.0 | True | 12.0 |
+| rot_10_v20c | L6_ens3_obs_cent40 | 10 | 49.37 | 64.18 | 49.52 | 35.06 | 40.0 | False | 9.3 |
+| rot_20_fresh | L6_single_rot3 | 20 | 45.24 | 37.46 | 20.25 | 51.93 | 50.0 | True | 12.0 |
+| rot_20_fresh | L6_ens3_b00_H12 | 20 | 51.52 | 37.57 | 13.39 | 51.79 | 60.0 | True | 12.0 |
+| rot_20_fresh | L6_ens3_obs_cent40 | 20 | 32.74 | 61.77 | 37.16 | 20.73 | 35.0 | False | 9.06 |
+| rot_30_all | L6_single_rot3 | 30 | 42.85 | 49.92 | 26.85 | 41.19 | 46.7 | True | 12.0 |
+| rot_30_all | L6_ens3_b00_H12 | 30 | 53.38 | 43.47 | 18.76 | 48.79 | 53.3 | True | 12.0 |
+| rot_30_all | L6_ens3_obs_cent40 | 30 | 38.66 | 62.57 | 39.49 | 26.29 | 36.7 | False | 9.14 |
+| standard_15 | L6_ens3_b00_H12 | 15 | 75.36 | 32.84 | 12.46 | 40.59 | 60.0 | False | 12.0 |
+| standard_15 | L6_ens3_obs_cent40 | 15 | 79.59 | 24.55 | 8.81 | 55.58 | 66.7 | False | 8.83 |
+
+---
+
+## [V20G] Source: `results_v20g/LAB_NOTE_v20g.md`
+
+# v20G — Real-Video Mac #21 Fix (obs_cent40 OR mask_IoU<0.50, b00 @ H=12)
+
+**Verdict:** PRUNED VS H=12 (Rescued +8.15 pts vs v20F)
+
+Removing `nRisk05` and adding `mask_IoU < 0.50` rescued `rot_30_all` from `26.29% -> 34.44%` (`rot_10` passed Gate U3 at `43.01%`, `standard_15` `75.07% / 8.32°` med), yet still trailed fixed **`L6_ens3_b00_H12` (`48.79% / 53.38%`)**. Locks `L6_ens3_b00_H12` as the real-video default.
+
+| slice | config | n_eps | block_dist_reduction_pct | mean_ori_deg | median_ori_deg | ori_err_reduction_pct | solved_le20_pct | gate_u3_pass | mean_H |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rot_10_v20c | L6_single_rot3 | 10 | 38.54 | 74.86 | 91.25 | 24.25 | 40.0 | False | 12.0 |
+| rot_10_v20c | L6_ens3_b00_H12 | 10 | 56.75 | 55.28 | 51.3 | 44.06 | 40.0 | True | 12.0 |
+| rot_10_v20c | L6_ens3_obs_cent40 | 10 | 49.37 | 64.18 | 49.52 | 35.06 | 40.0 | False | 9.3 |
+| rot_10_v20c | L6_ens3_obs_cent40_OR_iou50_b00 | 10 | 59.94 | 56.32 | 37.15 | 43.01 | 40.0 | True | 11.08 |
+| rot_20_fresh | L6_single_rot3 | 20 | 45.24 | 37.46 | 20.25 | 51.93 | 50.0 | True | 12.0 |
+| rot_20_fresh | L6_ens3_b00_H12 | 20 | 51.52 | 37.57 | 13.39 | 51.79 | 60.0 | True | 12.0 |
+| rot_20_fresh | L6_ens3_obs_cent40 | 20 | 32.74 | 61.77 | 37.16 | 20.73 | 35.0 | False | 9.06 |
+| rot_20_fresh | L6_ens3_obs_cent40_OR_iou50_b00 | 20 | 42.24 | 55.33 | 28.8 | 29.0 | 35.0 | False | 10.65 |
+| rot_30_all | L6_single_rot3 | 30 | 42.85 | 49.92 | 26.85 | 41.19 | 46.7 | True | 12.0 |
+| rot_30_all | L6_ens3_b00_H12 | 30 | 53.38 | 43.47 | 18.76 | 48.79 | 53.3 | True | 12.0 |
+| rot_30_all | L6_ens3_obs_cent40 | 30 | 38.66 | 62.57 | 39.49 | 26.29 | 36.7 | False | 9.14 |
+| rot_30_all | L6_ens3_obs_cent40_OR_iou50_b00 | 30 | 48.55 | 55.66 | 29.41 | 34.44 | 36.7 | False | 10.79 |
+
+---
+
+## [V21] Source: `results_v21/LAB_NOTE_v21.md`
+
+# v21 — Initial Moving-Camera reacher-hard (Colab L4)
+
+**Verdict:** CONFOUNDED (Center-Crop & 51.5% Wall Clipping)
+
+Initial moving-camera test yielded `29.38%` vs `29.13%` (confounded by center-crop baseline and `51.5%` camera wall clipping, caught by Mac Priority #5). Replaced cleanly by `v21C`.
+
+---
+
+## [V21B] Source: `results_v21b/LAB_NOTE_v21b.md`
+
+# v21B — Ego-Factorized Spatial ViT Prototype (Local RTX)
+
+**Verdict:** INTERMEDIATE PROTOTYPE (Superseded by v21C)
+
+Built `EgoFactorizedSpatialViTWM2Frame` (separating camera translation `u_phi(a)` from local arm dynamics) and established 3-way mask bleed diagnostics. Superseded by non-clipping `v21C`.
+
+---
+
+## [V21C] Source: `results_v21c/LAB_NOTE_v21c.md`
+
+# v21C — Clean Non-Clipping Moving-Camera Reacher (RSZ=560, PAD=224, gain=12px)
+
+**Verdict:** DIAGNOSTIC PASS (Broke Confound; Exposed 0.3775 Floor)
+
+Eliminated wall-clipping confound (`ego_L4_cf`: `27.31% / 68.29°` vs `raw` `17.20%`, `crop` `12.14%`), yet exposed a stubborn `bg_to_ctrl_far12 = 0.3775` moving-camera mask bleed floor under frozen DINOv2 L4.
+
+---
+
+## [V21D] Source: `results_v21d/LAB_NOTE_v21d.md`
+
+# v21D — Zero-Padded Forward Goal Warp Check (25.00 cm Suite)
+
+**Verdict:** PRUNED / FALSIFIED (Border-Push Reward Hack)
+
+Zero-padded forward goal warping allowed MPPI to score falsely low error by pushing the goal arm off the frame border (`11.08%` oracle, `16.63%` self_120).
+
+---
+
+## [V21E] Source: `results_v21e/LAB_NOTE_v21e.md`
+
+# v21E — Dense OOB Penalty on Real DINOv2 0.38-Bleed Masks (25.00 cm Suite)
+
+**Verdict:** PRUNED / FALSIFIED (Arm Freeze: 2.97p -> 0.45p)
+
+Mac #9's `ego_comp_centroid_plus_l1` (`c_oob=2.0`) froze the arm+camera on real DINOv2 `0.38`-bleed masks: `unaligned` **`21.62% / 76.02°` (`2.97p`)** vs `self_120` **`8.35% / 59.04°` (`0.45p`)** vs `oracle` **`5.64% / 61.15°` (`0.45p`)**.
+
+| controller | mode | mppi_eval_sec | init_tip_dist_cm | final_tip_dist_cm | tip_dist_reduction_pct | final_joint_err_deg | surviving_mgoal_mass | mean_cam_disp_patch | mean_odom_err_patch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v21e_unaligned_baseline | unaligned | 245.9 | 24.99 | 19.59 | 21.62 | 76.02 | 0.732 | 2.969 | 0.486 |
+| v21e_ego_comp_cent_self_120 | ego_comp_self_120 | 252.2 | 24.99 | 22.91 | 8.35 | 59.04 | 0.968 | 0.447 | 0.083 |
+| v21e_ego_comp_cent_oracle | ego_comp_oracle | 253.8 | 24.99 | 23.59 | 5.64 | 61.15 | 0.968 | 0.446 | 0.0 |
+
+---
+
+## [V22A] Source: `results_v22a/LAB_NOTE_v22a.md`
+
+# v22A — Pre-Encoder P=28px Sub-Patch Phase-Locking Before DINOv2 L4
+
+**Verdict:** PRUNED / FALSIFIED (Eliminated Aliasing, NOT Bleed Floor)
+
+Pre-encoder `P=28` shifting cut static-frame DINOv2 shift MSE by **`99.1%`** at `(12,-8)px` and **`47.6%`** at `(20,-16)px`, yet failed to break the bleed floor (`0.378 -> 0.399`) or improve MPPI (`20.31%` oracle / `15.21%` self vs `21.62%` `v21E`). Proved the wall was ViT global self-attention, NOT sub-patch aliasing.
+
+| controller | lock_mode | mppi_eval_sec | init_tip_dist_cm | final_tip_dist_cm | tip_dist_reduction_pct | final_joint_err_deg |
+| --- | --- | --- | --- | --- | --- | --- |
+| v22a_phaselock_oracle_mppi | oracle | 233.8 | 24.99 | 19.92 | 20.31 | 77.06 |
+| v22a_phaselock_self_mppi | self | 232.6 | 24.99 | 21.19 | 15.21 | 77.38 |
+
+---
+
+## [V22B] Source: `results_v22b/LAB_NOTE_v22b.md`
+
+# v22B — Strictly-Local ResNet-50 S3 vs ViT DINOv2 L4 (Moving-Camera reacher-hard)
+
+**Verdict:** BREAKTHROUGH (11x Cleaner Mask, +26.7 pts p = 0.0004)
+
+Replacing ViT global self-attention (`DINOv2 L4`) with strictly-local **`microsoft/resnet-50` Stage 3** shattered the moving-camera bleed floor **11x** (`0.3775 -> 0.0344`, zero phase-locking!), jumped `unaligned` **`21.62% -> 38.85%`**, and beat `v21E ego_comp` by **`+26.70 pts` (`p = 0.0004`) / `-10.91°` (`p = 0.0482`)**!
+
+| controller | mode | mppi_eval_sec | init_tip_dist_cm | final_tip_dist_cm | tip_dist_reduction_pct | final_joint_err_deg | surviving_mgoal_mass | mean_cam_disp_patch | mean_odom_err_patch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v22b_resnet50_unaligned_mppi | unaligned | 230.7 | 24.99 | 15.28 | 38.85 | 58.46 | 0.786 | 2.207 | 0.498 |
+| v22b_resnet50_ego_comp_self_120 | ego_comp_self_120 | 233.1 | 24.99 | 16.37 | 34.49 | 48.14 | 0.944 | 1.561 | 0.307 |
+
+---
+
+## [V22C] Source: `results_v22c/LAB_NOTE_v22c.md`
+
+# v22C — ConvNeXt-Tiny Stage 2 on Moving-Camera reacher-hard
+
+**Verdict:** PRUNED / FALSIFIED (Goldilocks Law Locked, p < 0.0001)
+
+Despite winning Stage-1 static edge/shift probes, shallow `ConvNeXt-Tiny S2` latched onto background edges under motion (`bg_to_ctrl_far12 = 0.8881`), collapsing to `11.77%` unaligned and `-1.23%` ego_comp (**`-38.76 pts`, `p < 0.0001` vs ResNet-50 S3**). Locked the **Goldilocks Law**: `ConvNeXt S2` (too shallow) vs **`ResNet-50 S3` (semantic + local)** vs `DINOv2 L4` (too global).
+
+| controller | mode | mppi_eval_sec | init_tip_dist_cm | final_tip_dist_cm | tip_dist_reduction_pct | final_joint_err_deg | surviving_mgoal_mass | mean_cam_disp_patch | mean_odom_err_patch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v22c_convnext_unaligned_mppi | unaligned | 230.1 | 24.99 | 22.05 | 11.77 | 80.71 | 0.702 | 2.596 | 0.462 |
+| v22c_convnext_ego_comp_self_120 | ego_comp_self_120 | 237.7 | 24.99 | 25.3 | -1.23 | 64.54 | 0.963 | 0.419 | 0.057 |
+
+---
+
+## [V22D] Source: `results_v22d/LAB_NOTE_v22d.md`
+
+# v22D — Zero-Retraining Mac #19 Peak-Overlap Unlock on Frozen v22B ResNet-50 S3
+
+**Verdict:** BREAKTHROUGH (74.55% Oracle, 52.19% Self p = 0.0002 Joint)
+
+Replaced dense `c_oob=2.0` with `peak_thr=0.25` + mild hinge `0.50*relu(0.30-vis_ratio)` at `H=12` (still carrying stale `1.20x` odom scale):
+- `rev_zero_oob_self`: **`52.19% / 36.17°`** (`+33.76 pts`, `-39.85°`, `p = 0.0002` vs `v21E`).
+- `fwd_overlap_oracle`: **`74.55% / 24.09° / 6.36 cm`** (`+38.56 pts`, `p < 0.0001` vs `v22B unaligned`).
+
+| controller | mode | mppi_eval_sec | init_tip_dist_cm | final_tip_dist_cm | tip_dist_reduction_pct | final_joint_err_deg | surviving_mgoal_mass | mean_cam_disp_patch | mean_odom_err_patch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v22d_fwd_overlap_H12_self | fwd_overlap_self | 270.4 | 24.99 | 13.61 | 45.55 | 44.18 | 0.805 | 2.267 | 0.503 |
+| v22d_rev_zero_oob_H12_self | rev_zero_oob_self | 271.6 | 24.99 | 11.95 | 52.19 | 36.17 | 0.761 | 2.147 | 0.385 |
+| v22d_fwd_overlap_H12_oracle | fwd_overlap_oracle | 273.2 | 24.99 | 6.36 | 74.55 | 24.09 | 0.74 | 2.453 | 0.517 |
+
+---
+
+## [V22E] Source: `results_v22e/LAB_NOTE_v22e.md`
+
+# v22E — Exact 1.00x Odometry Fix & Causal Masked Phase-Corr Shootout
+
+**Verdict:** FLAGSHIP MOVING-CAM WIN (63.83% Self, 0.084p Drift, p = 0.0010)
+
+Caught & removed the stale `1.20x` DINOv2 multiplier (`ResNet-50` learned exact `1.00x`: `0.425/0.412` vs `0.4286` GT!). Odometry drift dropped **6.0x** (`0.503p -> 0.084p = 2.35 px`), lifting zero-oracle moving-cam `fwd_overlap_self_100` to **`63.83% / 31.01° / 9.04 cm`** (vs `v21E`: **`+43.15 pts p=0.0010`, `-45.01° p=0.0002`**; vs oracle: `p=0.1846` indistinguishable!). Under independent BG pan, `masked_phase_corr` drifted **`2.233p`** (`26.6x` worse than `1.00x u_phi(a)`).
+
+| controller | mode | mppi_eval_sec | init_tip_dist_cm | final_tip_dist_cm | tip_dist_reduction_pct | final_joint_err_deg | surviving_mgoal_mass | mean_cam_disp_patch | mean_odom_err_patch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v22e_fwd_overlap_H12_self_100 | fwd_overlap_self100 | 271.1 | 24.99 | 9.04 | 63.83 | 31.01 | 0.758 | 2.547 | 0.084 |
+| v22e_rev_zero_oob_H12_self_100 | rev_zero_oob_self100 | 272.0 | 24.99 | 10.14 | 59.45 | 35.79 | 0.712 | 2.474 | 0.092 |
+| v22e_rev_zero_oob_H12_oracle | rev_zero_oob_oracle | 273.4 | 24.99 | 11.77 | 52.92 | 40.52 | 0.702 | 2.432 | 0.0 |
+| v22e_fwd_overlap_H12_vcorr | fwd_overlap_vcorr | 276.3 | 24.99 | 11.44 | 54.22 | 42.1 | 0.79 | 2.613 | 2.233 |
+
+---
+
+## [V22F] Source: `results_v22f/LAB_NOTE_v22f.md`
+
+# v22F — 3-Seed ResNet-50 S3 Validation & Diverged-Seed Diagnosis
+
+**Verdict:** SINGLE-SEED RECORD 70.74% (Seed 2 Diverged -> Gating Rule)
+
+- `seed 0` (`mse=0.1604`, `far12=0.0342`): **`63.83% / 31.01° / 9.04 cm`**
+- `seed 1` (`mse=0.1609`, `far12=0.0349`): **`70.74% / 28.38° / 7.31 cm`** (NEW MOVING-CAM RECORD!)
+- `seed 2` (`mse=0.2238`, `far12=0.4694`): `19.48% / 81.85°` (diverged ep 20->30, poisoned `ens3` to `49.61%`).
+Established pure unsupervised seed gate **`bg_to_ctrl_far12 <= 0.15`**.
+
+| controller | kind | mppi_eval_sec | init_tip_dist_cm | final_tip_dist_cm | tip_dist_reduction_pct | final_joint_err_deg | surviving_mgoal_mass | mean_cam_disp_patch | mean_odom_err_patch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v22f_resnet50_s1_fwd_100 | single | 273.3 | 24.99 | 7.31 | 70.74 | 28.38 | 0.764 | 2.529 | 0.103 |
+| v22f_resnet50_s2_fwd_100 | single | 273.1 | 24.99 | 20.13 | 19.48 | 81.85 | 0.643 | 3.232 | 0.409 |
+| v22f_resnet50_ens3_fwd_100 | ens3 | 301.4 | 24.99 | 12.6 | 49.61 | 48.55 | 0.699 | 2.608 | 0.112 |
+
+---
+
+## [V22G] Source: `results_v22g/LAB_NOTE_v22g.md`
+
+# v22G — Auto-Gated Healthy-Seed Ensemble ens2(s0+s1)
+
+**Verdict:** KEEP (Rescued +15.98 pts p=0.0032 Over Polluted ens3)
+
+Live unsupervised gate `bg_to_ctrl_far12 <= 0.15` accepted `[0, 1]` and rejected `seed 2` before MPPI. Same-budget `ens2` (`64x2=128`) hit **`63.13% / 9.21 cm / 38.28° / 0.096p`**, rescuing **`+15.98 pts (p=0.0032)` / `-10.27° (p=0.0096)`** over polluted `ens3` (`49.61%`) and beating `v21E` by **`+41.02 pts (p<0.0001)`**.
+
+| controller | gated_seeds | mppi_eval_sec | init_tip_dist_cm | final_tip_dist_cm | tip_dist_reduction_pct | final_joint_err_deg | surviving_mgoal_mass | mean_cam_disp_patch | mean_odom_err_patch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v22g_resnet50_gated_ens2_fwd_100 | [0, 1] | 283.6 | 24.99 | 9.21 | 63.13 | 38.28 | 0.737 | 2.479 | 0.096 |

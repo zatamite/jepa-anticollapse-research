@@ -1,0 +1,10 @@
+controller,arm,seed,mppi_eval_sec,final10_upright_pct,peak_cos_theta,swingup_success_pct
+std_dinowm_raw,cartpole_6L_uniform,0,519.7,10.45,-0.6111,0.0
+cf_6L_mppi,cartpole_6L_cf_w1,0,521.5,2.22,-0.898,0.0
+cf_loop2Lx4_mppi,cartpole_loop2Lx4_cf_w1,0,699.6,3.71,-0.8831,0.0
+std_dinowm_raw,cartpole_6L_uniform,1,517.4,9.15,-0.6442,0.0
+cf_6L_mppi,cartpole_6L_cf_w1,1,522.3,2.02,-0.9211,0.0
+cf_loop2Lx4_mppi,cartpole_loop2Lx4_cf_w1,1,699.5,2.83,-0.8858,0.0
+std_dinowm_raw,cartpole_6L_uniform,2,517.7,7.14,-0.7774,0.0
+cf_6L_mppi,cartpole_6L_cf_w1,2,521.0,3.66,-0.869,0.0
+cf_loop2Lx4_mppi,cartpole_loop2Lx4_cf_w1,2,699.8,0.86,-0.9418,0.0
